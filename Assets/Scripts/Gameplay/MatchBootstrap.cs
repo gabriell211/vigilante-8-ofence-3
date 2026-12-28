@@ -90,7 +90,7 @@ namespace Vigilante8.Gameplay
             garagePage = new ScrollView(ScrollViewMode.Vertical);
             garagePage.name = "garage-page";
             garagePage.style.flexGrow = 1;
-            garagePage.style.backgroundColor = new Color32(10, 16, 23, 255);
+            garagePage.style.backgroundColor = (Color)new Color32(10, 16, 23, 255);
             root.Add(garagePage);
             garagePage.Add(menu);
 
