@@ -1,0 +1,360 @@
+{
+  "id": "v82_xanadu_rv",
+  "name": "Xanadu RV",
+  "sourceGroups": [
+    0,
+    7
+  ],
+  "sourceSha256": "9f90f1848b3c0133ef79611b3aad5f1ae7ef193240a231664c973f476aff2eaa",
+  "dimensions": [
+    6.631,
+    2.93337,
+    2.9
+  ],
+  "triangles": 84500,
+  "materials": [
+    {
+      "name": "xanadu_rv_enamel",
+      "color": [
+        0.673,
+        0.543,
+        0.369,
+        1.0
+      ],
+      "metallic": 0.37,
+      "smoothness": 0.755,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "xanadu_rv_graphite",
+      "color": [
+        0.038,
+        0.043,
+        0.046,
+        1.0
+      ],
+      "metallic": 0.62,
+      "smoothness": 0.62,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "xanadu_rv_EPDM",
+      "color": [
+        0.009,
+        0.01,
+        0.011,
+        1.0
+      ],
+      "metallic": 0.03,
+      "smoothness": 0.48,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "xanadu_rv_smoked glass",
+      "color": [
+        0.016,
+        0.024,
+        0.034,
+        0.66
+      ],
+      "metallic": 0.12,
+      "smoothness": 0.861,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "xanadu_rv_machined aluminum",
+      "color": [
+        0.45,
+        0.455,
+        0.44,
+        1.0
+      ],
+      "metallic": 0.84,
+      "smoothness": 0.755,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "xanadu_rv_chrome",
+      "color": [
+        0.65,
+        0.69,
+        0.71,
+        1.0
+      ],
+      "metallic": 0.945,
+      "smoothness": 0.852,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "xanadu_rv_indicator",
+      "color": [
+        0.925,
+        0.217,
+        0.007,
+        1.0
+      ],
+      "metallic": 0.13,
+      "smoothness": 0.83,
+      "emission": [
+        2.22,
+        0.412,
+        0.009
+      ]
+    },
+    {
+      "name": "xanadu_rv_ivory",
+      "color": [
+        0.79,
+        0.76,
+        0.664,
+        1.0
+      ],
+      "metallic": 0.15,
+      "smoothness": 0.73,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "xanadu_rv_edge oxide",
+      "color": [
+        0.122,
+        0.056,
+        0.021,
+        1.0
+      ],
+      "metallic": 0.19,
+      "smoothness": 0.35,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "xanadu_rv_fluted reflector",
+      "color": [
+        0.51,
+        0.479,
+        0.341,
+        1.0
+      ],
+      "metallic": 0.79,
+      "smoothness": 0.857,
+      "emission": [
+        0.9,
+        0.626,
+        0.32
+      ]
+    },
+    {
+      "name": "xanadu_rv_quartz headlight",
+      "color": [
+        0.76,
+        0.75,
+        0.59,
+        1.0
+      ],
+      "metallic": 0.3,
+      "smoothness": 0.815,
+      "emission": [
+        8.7,
+        5.66,
+        2.9
+      ]
+    },
+    {
+      "name": "xanadu_rv_halogen core",
+      "color": [
+        0.92,
+        0.71,
+        0.44,
+        1.0
+      ],
+      "metallic": 0.23,
+      "smoothness": 0.88,
+      "emission": [
+        16.1,
+        12.7,
+        7.3
+      ]
+    },
+    {
+      "name": "xanadu_rv_tail lens",
+      "color": [
+        0.469,
+        0.005,
+        0.003,
+        1.0
+      ],
+      "metallic": 0.26,
+      "smoothness": 0.81,
+      "emission": [
+        0.18,
+        0.002,
+        0.001
+      ]
+    },
+    {
+      "name": "xanadu_rv_stripe",
+      "color": [
+        0.629,
+        0.139,
+        0.024,
+        1.0
+      ],
+      "metallic": 0.2,
+      "smoothness": 0.76,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Brake_Paint",
+      "color": [
+        0.68,
+        0.028,
+        0.009,
+        1.0
+      ],
+      "metallic": 0.42,
+      "smoothness": 0.72,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Rubber_Tread",
+      "color": [
+        0.012,
+        0.014,
+        0.016,
+        1.0
+      ],
+      "metallic": 0.015,
+      "smoothness": 0.41,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Rubber_Side",
+      "color": [
+        0.031,
+        0.032,
+        0.034,
+        1.0
+      ],
+      "metallic": 0.05,
+      "smoothness": 0.55,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Machined_Alloy",
+      "color": [
+        0.59,
+        0.61,
+        0.63,
+        1.0
+      ],
+      "metallic": 0.91,
+      "smoothness": 0.785,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Brake_Disc",
+      "color": [
+        0.183,
+        0.163,
+        0.14,
+        1.0
+      ],
+      "metallic": 0.75,
+      "smoothness": 0.61,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Wheel_Graphite",
+      "color": [
+        0.033,
+        0.038,
+        0.047,
+        1.0
+      ],
+      "metallic": 0.74,
+      "smoothness": 0.698,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Burnished copper",
+      "color": [
+        0.565,
+        0.172,
+        0.039,
+        1.0
+      ],
+      "metallic": 0.82,
+      "smoothness": 0.735,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "roll": [
+    "Wheel_FL",
+    "Wheel_FR",
+    "Wheel_RL",
+    "Wheel_RR"
+  ],
+  "fbxSha256": "8485a83766bccd4dbe18774d71841c0dbcc956bb0f10ae92055232ba61441a17"
+}

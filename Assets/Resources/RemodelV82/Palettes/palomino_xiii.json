@@ -1,0 +1,328 @@
+{
+  "id": "v82_palomino_xiii",
+  "name": "Palomino XIII",
+  "sourceGroups": [
+    8,
+    13
+  ],
+  "sourceSha256": "b2969b5b263a9d903901307a3f4e0314dad2350481029f9edd8c02fda415206b",
+  "dimensions": [
+    4.265,
+    1.97403,
+    1.21988
+  ],
+  "triangles": 85722,
+  "materials": [
+    {
+      "name": "palomino_xiii Coachwork palomino_xiii",
+      "color": [
+        0.855,
+        0.147,
+        0.016,
+        1.0
+      ],
+      "metallic": 0.48,
+      "smoothness": 0.784,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "palomino_xiii Intake recess",
+      "color": [
+        0.003,
+        0.004,
+        0.006,
+        1.0
+      ],
+      "metallic": 0.03,
+      "smoothness": 0.37,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "palomino_xiii Door seals",
+      "color": [
+        0.009,
+        0.011,
+        0.015,
+        1.0
+      ],
+      "metallic": 0.12,
+      "smoothness": 0.61,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "palomino_xiii Bright nickel",
+      "color": [
+        0.72,
+        0.728,
+        0.745,
+        1.0
+      ],
+      "metallic": 0.97,
+      "smoothness": 0.82,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "palomino_xiii Smoked laminated glass",
+      "color": [
+        0.016,
+        0.024,
+        0.034,
+        0.43
+      ],
+      "metallic": 0.12,
+      "smoothness": 0.861,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "palomino_xiii Satin aluminium",
+      "color": [
+        0.435,
+        0.454,
+        0.465,
+        1.0
+      ],
+      "metallic": 0.86,
+      "smoothness": 0.695,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "palomino_xiii leather",
+      "color": [
+        0.034,
+        0.032,
+        0.031,
+        1.0
+      ],
+      "metallic": 0.017,
+      "smoothness": 0.46,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "palomino_xiii Halogen reflector",
+      "color": [
+        0.98,
+        0.83,
+        0.56,
+        1.0
+      ],
+      "metallic": 0.12,
+      "smoothness": 0.793,
+      "emission": [
+        6.2,
+        3.52,
+        1.42
+      ]
+    },
+    {
+      "name": "palomino_xiii Halogen core",
+      "color": [
+        1.0,
+        0.899,
+        0.634,
+        1.0
+      ],
+      "metallic": 0.21,
+      "smoothness": 0.84,
+      "emission": [
+        11.8,
+        8.35,
+        4.16
+      ]
+    },
+    {
+      "name": "palomino_xiii Fluted quartz",
+      "color": [
+        0.637,
+        0.45,
+        0.282,
+        1.0
+      ],
+      "metallic": 0.47,
+      "smoothness": 0.787,
+      "emission": [
+        2.6,
+        1.23,
+        0.51
+      ]
+    },
+    {
+      "name": "palomino_xiii Amber side markers",
+      "color": [
+        0.79,
+        0.148,
+        0.004,
+        1.0
+      ],
+      "metallic": 0.34,
+      "smoothness": 0.81,
+      "emission": [
+        1.38,
+        0.237,
+        0.012
+      ]
+    },
+    {
+      "name": "palomino_xiii Ruby lens",
+      "color": [
+        0.42,
+        0.004,
+        0.003,
+        1.0
+      ],
+      "metallic": 0.23,
+      "smoothness": 0.78,
+      "emission": [
+        0.155,
+        0.002,
+        0.001
+      ]
+    },
+    {
+      "name": "Brake_Paint",
+      "color": [
+        0.68,
+        0.028,
+        0.009,
+        1.0
+      ],
+      "metallic": 0.42,
+      "smoothness": 0.72,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Rubber_Tread",
+      "color": [
+        0.012,
+        0.014,
+        0.016,
+        1.0
+      ],
+      "metallic": 0.015,
+      "smoothness": 0.41,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Rubber_Side",
+      "color": [
+        0.031,
+        0.032,
+        0.034,
+        1.0
+      ],
+      "metallic": 0.05,
+      "smoothness": 0.55,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Machined_Alloy",
+      "color": [
+        0.59,
+        0.61,
+        0.63,
+        1.0
+      ],
+      "metallic": 0.91,
+      "smoothness": 0.785,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Brake_Disc",
+      "color": [
+        0.183,
+        0.163,
+        0.14,
+        1.0
+      ],
+      "metallic": 0.75,
+      "smoothness": 0.61,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Wheel_Graphite",
+      "color": [
+        0.033,
+        0.038,
+        0.047,
+        1.0
+      ],
+      "metallic": 0.74,
+      "smoothness": 0.698,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Burnished copper",
+      "color": [
+        0.565,
+        0.172,
+        0.039,
+        1.0
+      ],
+      "metallic": 0.82,
+      "smoothness": 0.735,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "roll": [
+    "Wheel_FL",
+    "Wheel_FR",
+    "Wheel_RL",
+    "Wheel_RR"
+  ],
+  "fbxSha256": "fc6cc6639eeb306e32839afbb55b6b237c45986e1706c2ebd6560a82ced2085f"
+}

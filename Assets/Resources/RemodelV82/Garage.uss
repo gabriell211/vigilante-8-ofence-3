@@ -1,0 +1,79 @@
+.garage {
+    width: 94%;
+    max-width: 1410px;
+    min-width: 0;
+    align-self: center;
+    color: rgb(248, 246, 237);
+    margin-top: 18px;
+    margin-bottom: 24px;
+    flex-shrink: 0;
+}
+.garage .row { flex-direction: row; align-items: center; }
+.garage .space { flex-grow: 1; }
+.garage .header { min-height: 62px; margin-bottom: 12px; }
+.garage .mark { margin-left: 4px; margin-right: 12px; }
+.garage .slash { height: 26px; width: 8px; margin-right: 4px; rotate: 16deg; background-color: rgb(255, 180, 43); }
+.garage .display {
+    -unity-font-definition: resource("RemodelV82/Fonts/BarlowCondensed_700Bold_Italic");
+    color: rgb(250, 249, 242);
+}
+.garage .heading { font-size: 42px; }
+.garage .tag { font-size: 12px; color: rgb(193, 205, 218); letter-spacing: 1.5px; -unity-font-style: bold; }
+.garage .kicker { padding-left: 20px; margin-left: 19px; border-left-width: 1px; border-left-color: rgb(78, 85, 95); }
+.garage .counter { font-size: 25px; margin-left: 16px; color: rgb(255, 188, 58); }
+.garage .stage { align-items: stretch; }
+.garage .driver, .garage .bay { background-color: rgb(20, 28, 38); overflow: hidden; }
+.garage .driver { width: 30%; margin-right: 12px; }
+.garage .bay { flex-grow: 1; flex-basis: 0; }
+.garage .badge, .garage .vehicle { width: 100%; flex-basis: 0; flex-grow: 1; min-height: 0; }
+.garage .studio {
+    background-image: resource("RemodelV82/Hangar");
+    -unity-background-scale-mode: scale-and-crop;
+}
+.garage .unavailable { white-space: normal; align-self: center; padding: 14px; font-size: 15px; flex-grow: 1; -unity-text-align: middle-center; }
+.garage .identity { height: 82px; padding: 8px 16px; background-color: rgb(21, 31, 43); justify-content: center; border-left-width: 4px; border-left-color: rgb(255, 183, 48); }
+.garage .faction { color: rgb(255, 191, 77); }
+.garage .pilot { font-size: 34px; white-space: normal; }
+.garage .caption { height: 62px; padding: 0 10px; }
+.garage .vehicle-name { font-size: 36px; flex-grow: 1; -unity-text-align: middle-center; }
+.garage .ratings { padding: 14px 0 20px 0; border-bottom-width: 1px; border-bottom-color: rgb(59, 68, 79); justify-content: space-between; }
+.garage .metric { width: 23%; }
+.garage .score { font-size: 24px; }
+.garage .track { height: 6px; background-color: rgb(48, 57, 68); margin-top: 5px; }
+.garage .fill { height: 100%; background-color: rgb(255, 181, 42); }
+.garage .command {
+    background-color: rgb(31, 42, 55);
+    color: rgb(242, 245, 249);
+    min-height: 44px;
+    min-width: 46px;
+    margin: 2px 5px 2px 0;
+    border-width: 1px;
+    border-radius: 2px;
+    border-color: rgb(53, 65, 77);
+    padding: 7px 18px;
+    font-size: 13px;
+    -unity-font-style: bold;
+    letter-spacing: 0.7px;
+}
+.garage .primary { background-color: rgb(255, 181, 42); color: rgb(11, 17, 24); margin-right: 0; }
+.garage .arrow { font-size: 34px; padding: 0; margin: 0; }
+.garage .command:hover, .garage .command:focus { color: rgb(255, 203, 106); border-color: rgb(255, 189, 68); background-color: rgb(47, 57, 66); }
+.garage .primary:focus, .garage .primary:hover { background-color: rgb(255, 209, 110); color: rgb(9, 16, 24); border-color: white; }
+.garage .footer, .garage .tools { flex-wrap: wrap; margin-top: 12px; }
+.garage .arena { background-color: rgb(20, 28, 38); padding: 16px; margin-top: 12px; }
+.garage.compact .header { flex-wrap: wrap; }
+.garage.compact .heading { font-size: 27px; }
+.garage.compact .kicker, .garage.compact .mark { display: none; }
+.garage.compact .counter { font-size: 18px; margin-left: 3px; }
+.garage.compact .stage { flex-direction: column; }
+.garage.compact .bay { width: 100%; flex-basis: auto; flex-shrink: 0; }
+.garage.compact .driver { width: 100%; flex-direction: row; margin: 0 0 6px 0; align-items: center; }
+.garage.compact .badge { flex-grow: 0; flex-basis: 78px; height: 96px; }
+.garage.compact .identity { flex-grow: 1; min-width: 0; height: 96px; }
+.garage.compact .ratings { flex-wrap: wrap; }
+.garage.compact .metric { width: 47%; }
+.garage.compact .caption { height: 48px; padding: 0 4px; }
+.garage.compact .command { min-width: 36px; min-height: 36px; padding: 4px 8px; font-size: 11px; }
+.garage.compact .arrow { font-size: 24px; padding: 0; }
+.garage.compact .vehicle-name { font-size: 21px; white-space: normal; }
+.garage.compact .tag { font-size: 10px; letter-spacing: 0; }

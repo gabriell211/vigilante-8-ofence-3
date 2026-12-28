@@ -1,0 +1,328 @@
+{
+  "id": "v82_samson_tow_truck",
+  "name": "Samson Tow Truck",
+  "sourceGroups": [
+    3,
+    10
+  ],
+  "sourceSha256": "61d9573a2e343c6714e77a0fe7b2447f45b30eb868f823c9407a96bfb3fea620",
+  "dimensions": [
+    5.92507,
+    2.53972,
+    2.56878
+  ],
+  "triangles": 58424,
+  "materials": [
+    {
+      "name": "samson_tow_truck_enamel",
+      "color": [
+        0.748,
+        0.117,
+        0.006,
+        1.0
+      ],
+      "metallic": 0.37,
+      "smoothness": 0.755,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "samson_tow_truck_graphite",
+      "color": [
+        0.038,
+        0.043,
+        0.046,
+        1.0
+      ],
+      "metallic": 0.62,
+      "smoothness": 0.62,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "samson_tow_truck_EPDM",
+      "color": [
+        0.009,
+        0.01,
+        0.011,
+        1.0
+      ],
+      "metallic": 0.03,
+      "smoothness": 0.48,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "samson_tow_truck_smoked glass",
+      "color": [
+        0.016,
+        0.024,
+        0.034,
+        0.66
+      ],
+      "metallic": 0.12,
+      "smoothness": 0.861,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "samson_tow_truck_machined aluminum",
+      "color": [
+        0.45,
+        0.455,
+        0.44,
+        1.0
+      ],
+      "metallic": 0.84,
+      "smoothness": 0.755,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "samson_tow_truck_chrome",
+      "color": [
+        0.65,
+        0.69,
+        0.71,
+        1.0
+      ],
+      "metallic": 0.945,
+      "smoothness": 0.852,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "samson_tow_truck_rotary lens",
+      "color": [
+        0.841,
+        0.151,
+        0.012,
+        1.0
+      ],
+      "metallic": 0.21,
+      "smoothness": 0.83,
+      "emission": [
+        6.12,
+        1.07,
+        0.019
+      ]
+    },
+    {
+      "name": "samson_tow_truck_indicator",
+      "color": [
+        0.925,
+        0.217,
+        0.007,
+        1.0
+      ],
+      "metallic": 0.13,
+      "smoothness": 0.83,
+      "emission": [
+        2.22,
+        0.412,
+        0.009
+      ]
+    },
+    {
+      "name": "samson_tow_truck_stripe",
+      "color": [
+        0.947,
+        0.53,
+        0.026,
+        1.0
+      ],
+      "metallic": 0.2,
+      "smoothness": 0.76,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "samson_tow_truck_fluted reflector",
+      "color": [
+        0.51,
+        0.479,
+        0.341,
+        1.0
+      ],
+      "metallic": 0.79,
+      "smoothness": 0.857,
+      "emission": [
+        0.9,
+        0.626,
+        0.32
+      ]
+    },
+    {
+      "name": "samson_tow_truck_quartz headlight",
+      "color": [
+        0.76,
+        0.75,
+        0.59,
+        1.0
+      ],
+      "metallic": 0.3,
+      "smoothness": 0.815,
+      "emission": [
+        8.7,
+        5.66,
+        2.9
+      ]
+    },
+    {
+      "name": "samson_tow_truck_halogen core",
+      "color": [
+        0.92,
+        0.71,
+        0.44,
+        1.0
+      ],
+      "metallic": 0.23,
+      "smoothness": 0.88,
+      "emission": [
+        16.1,
+        12.7,
+        7.3
+      ]
+    },
+    {
+      "name": "samson_tow_truck_edge oxide",
+      "color": [
+        0.122,
+        0.056,
+        0.021,
+        1.0
+      ],
+      "metallic": 0.19,
+      "smoothness": 0.35,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "samson_tow_truck_tail lens",
+      "color": [
+        0.469,
+        0.005,
+        0.003,
+        1.0
+      ],
+      "metallic": 0.26,
+      "smoothness": 0.81,
+      "emission": [
+        0.18,
+        0.002,
+        0.001
+      ]
+    },
+    {
+      "name": "Rubber_Tread",
+      "color": [
+        0.012,
+        0.014,
+        0.016,
+        1.0
+      ],
+      "metallic": 0.015,
+      "smoothness": 0.41,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Rubber_Side",
+      "color": [
+        0.031,
+        0.032,
+        0.034,
+        1.0
+      ],
+      "metallic": 0.05,
+      "smoothness": 0.55,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Machined_Alloy",
+      "color": [
+        0.59,
+        0.61,
+        0.63,
+        1.0
+      ],
+      "metallic": 0.91,
+      "smoothness": 0.785,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Brake_Disc",
+      "color": [
+        0.183,
+        0.163,
+        0.14,
+        1.0
+      ],
+      "metallic": 0.75,
+      "smoothness": 0.61,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Wheel_Graphite",
+      "color": [
+        0.033,
+        0.038,
+        0.047,
+        1.0
+      ],
+      "metallic": 0.74,
+      "smoothness": 0.698,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "roll": [
+    "Wheel_FL",
+    "Wheel_FR",
+    "Wheel_RL",
+    "Wheel_RR"
+  ],
+  "fbxSha256": "2c6c8a03464f417e2c77632bcc598c6217c790dd7169bb623b59e3a49cb26a5c"
+}
