@@ -8,10 +8,10 @@
   "sourceSha256": "b7e430f1b04b0b2dbcae40f869d71471871835619d2db39c1821cb2bc1e93a39",
   "dimensions": [
     4.52159,
-    2.66606,
+    2.69746,
     2.27924
   ],
-  "triangles": 62837,
+  "triangles": 81573,
   "materials": [
     {
       "name": "moon_trekker_Enamel",
@@ -32,13 +32,13 @@
     {
       "name": "moon_trekker_Canopy",
       "color": [
-        0.012,
-        0.043,
-        0.064,
-        1.0
+        0.016,
+        0.024,
+        0.034,
+        0.66
       ],
-      "metallic": 0.57,
-      "smoothness": 0.895,
+      "metallic": 0.12,
+      "smoothness": 0.861,
       "emission": [
         0.0,
         0.0,
@@ -87,6 +87,22 @@
       ],
       "metallic": 0.85,
       "smoothness": 0.72,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "moon_trekker_Leather",
+      "color": [
+        0.021,
+        0.018,
+        0.016,
+        1.0
+      ],
+      "metallic": 0.016,
+      "smoothness": 0.507,
       "emission": [
         0.0,
         0.0,
@@ -152,9 +168,41 @@
       "metallic": 0.38,
       "smoothness": 0.844,
       "emission": [
-        1.7,
-        1.35,
-        0.94
+        8.65,
+        5.04,
+        1.98
+      ]
+    },
+    {
+      "name": "moon_trekker_Reflector",
+      "color": [
+        0.72,
+        0.48,
+        0.21,
+        1.0
+      ],
+      "metallic": 0.67,
+      "smoothness": 0.82,
+      "emission": [
+        2.4,
+        1.2,
+        0.31
+      ]
+    },
+    {
+      "name": "moon_trekker_Halogen",
+      "color": [
+        0.998,
+        0.929,
+        0.845,
+        1.0
+      ],
+      "metallic": 0.19,
+      "smoothness": 0.84,
+      "emission": [
+        15.3,
+        11.2,
+        5.8
       ]
     },
     {
@@ -176,13 +224,13 @@
     {
       "name": "Moon_Photovoltaic",
       "color": [
-        0.016,
-        0.058,
-        0.194,
+        0.009,
+        0.061,
+        0.349,
         1.0
       ],
-      "metallic": 0.58,
-      "smoothness": 0.834,
+      "metallic": 0.12,
+      "smoothness": 0.588,
       "emission": [
         0.0,
         0.0,
@@ -278,5 +326,5 @@
     "Wheel_RL",
     "Wheel_RR"
   ],
-  "fbxSha256": "b9922be2d43787ff060de0bfb05954b26757019f6a151247a1a6f4164d81d402"
+  "fbxSha256": "2c69807bfd3f1be5be0338d3e529cd1ee366adbaa7ce4df244cbd8d08d978114"
 }

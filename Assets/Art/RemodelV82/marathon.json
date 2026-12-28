@@ -7,22 +7,22 @@
   ],
   "sourceSha256": "4c3cc649a12c0f42cdd5bc0c050f802a99b30c7bc0cc04bae08f4729845c4813",
   "dimensions": [
-    4.76,
+    4.786,
     2.17758,
-    1.70588
+    1.77988
   ],
-  "triangles": 82046,
+  "triangles": 94966,
   "materials": [
     {
       "name": "marathon Coachwork marathon",
       "color": [
-        0.968,
-        0.473,
-        0.016,
+        0.914,
+        0.351,
+        0.008,
         1.0
       ],
-      "metallic": 0.49,
-      "smoothness": 0.765,
+      "metallic": 0.48,
+      "smoothness": 0.784,
       "emission": [
         0.0,
         0.0,
@@ -80,13 +80,13 @@
     {
       "name": "marathon Smoked laminated glass",
       "color": [
-        0.006,
-        0.019,
-        0.028,
-        1.0
+        0.016,
+        0.024,
+        0.034,
+        0.43
       ],
-      "metallic": 0.51,
-      "smoothness": 0.884,
+      "metallic": 0.12,
+      "smoothness": 0.861,
       "emission": [
         0.0,
         0.0,
@@ -110,6 +110,22 @@
       ]
     },
     {
+      "name": "marathon leather",
+      "color": [
+        0.081,
+        0.047,
+        0.035,
+        1.0
+      ],
+      "metallic": 0.017,
+      "smoothness": 0.46,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
       "name": "marathon Anodized brass",
       "color": [
         0.74,
@@ -126,35 +142,51 @@
       ]
     },
     {
-      "name": "marathon Sealed beam",
+      "name": "marathon Halogen reflector",
       "color": [
-        0.732,
-        0.695,
-        0.545,
+        0.98,
+        0.83,
+        0.56,
         1.0
       ],
-      "metallic": 0.43,
-      "smoothness": 0.8,
+      "metallic": 0.12,
+      "smoothness": 0.793,
       "emission": [
-        0.73,
-        0.62,
-        0.45
+        6.2,
+        3.52,
+        1.42
       ]
     },
     {
-      "name": "marathon Porcelain ivory",
+      "name": "marathon Halogen core",
       "color": [
-        0.78,
-        0.767,
-        0.675,
+        1.0,
+        0.899,
+        0.634,
         1.0
       ],
-      "metallic": 0.22,
-      "smoothness": 0.758,
+      "metallic": 0.21,
+      "smoothness": 0.84,
       "emission": [
-        0.0,
-        0.0,
-        0.0
+        11.8,
+        8.35,
+        4.16
+      ]
+    },
+    {
+      "name": "marathon Fluted quartz",
+      "color": [
+        0.637,
+        0.45,
+        0.282,
+        1.0
+      ],
+      "metallic": 0.47,
+      "smoothness": 0.787,
+      "emission": [
+        2.6,
+        1.23,
+        0.51
       ]
     },
     {
@@ -168,9 +200,9 @@
       "metallic": 0.34,
       "smoothness": 0.81,
       "emission": [
-        0.22,
-        0.044,
-        0.001
+        1.38,
+        0.237,
+        0.012
       ]
     },
     {
@@ -187,6 +219,38 @@
         0.155,
         0.002,
         0.001
+      ]
+    },
+    {
+      "name": "marathon Ivory racing inlay",
+      "color": [
+        0.92,
+        0.92,
+        0.881,
+        1.0
+      ],
+      "metallic": 0.07,
+      "smoothness": 0.595,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "marathon Pale enamel",
+      "color": [
+        0.865,
+        0.796,
+        0.607,
+        1.0
+      ],
+      "metallic": 0.09,
+      "smoothness": 0.68,
+      "emission": [
+        0.86,
+        0.643,
+        0.32
       ]
     },
     {
@@ -222,15 +286,15 @@
       ]
     },
     {
-      "name": "Rubber_Cream",
+      "name": "Rubber_Side",
       "color": [
-        0.62,
-        0.55,
-        0.433,
+        0.031,
+        0.032,
+        0.034,
         1.0
       ],
-      "metallic": 0.03,
-      "smoothness": 0.52,
+      "metallic": 0.05,
+      "smoothness": 0.55,
       "emission": [
         0.0,
         0.0,
@@ -284,6 +348,22 @@
         0.0,
         0.0
       ]
+    },
+    {
+      "name": "Burnished copper",
+      "color": [
+        0.565,
+        0.172,
+        0.039,
+        1.0
+      ],
+      "metallic": 0.82,
+      "smoothness": 0.735,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
     }
   ],
   "roll": [
@@ -292,5 +372,5 @@
     "Wheel_RL",
     "Wheel_RR"
   ],
-  "fbxSha256": "49679dda67f27967a9ba9762d995b4a6c89e0e3347dd288f3eba0a9475f50d2c"
+  "fbxSha256": "2dbb741fd398842ff6f85e133a58b3964200f39ab59ab38fc35d41020930c826"
 }

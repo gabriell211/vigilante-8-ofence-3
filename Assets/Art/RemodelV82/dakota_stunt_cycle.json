@@ -7,10 +7,10 @@
   "sourceSha256": "1b5fc39bf8ef85b57baeefb1dcef7277394fed7d65cdcd7e36d223bfe571c9ce",
   "dimensions": [
     2.5259,
-    1.90336,
+    1.91112,
     1.5093
   ],
-  "triangles": 45659,
+  "triangles": 54589,
   "materials": [
     {
       "name": "dakota_stunt_cycle_Graphite",
@@ -93,35 +93,19 @@
       ]
     },
     {
-      "name": "dakota_stunt_cycle_Alloy",
+      "name": "dakota_stunt_cycle_Leather",
       "color": [
-        0.441,
-        0.449,
-        0.421,
+        0.021,
+        0.018,
+        0.016,
         1.0
       ],
-      "metallic": 0.85,
-      "smoothness": 0.72,
+      "metallic": 0.016,
+      "smoothness": 0.507,
       "emission": [
         0.0,
         0.0,
         0.0
-      ]
-    },
-    {
-      "name": "dakota_stunt_cycle_Headlamp",
-      "color": [
-        0.853,
-        0.827,
-        0.703,
-        1.0
-      ],
-      "metallic": 0.38,
-      "smoothness": 0.844,
-      "emission": [
-        1.7,
-        1.35,
-        0.94
       ]
     },
     {
@@ -141,15 +125,79 @@
       ]
     },
     {
-      "name": "dakota_stunt_cycle_Canopy",
+      "name": "dakota_stunt_cycle_Alloy",
       "color": [
-        0.012,
-        0.043,
-        0.064,
+        0.441,
+        0.449,
+        0.421,
         1.0
       ],
-      "metallic": 0.57,
-      "smoothness": 0.895,
+      "metallic": 0.85,
+      "smoothness": 0.72,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "dakota_stunt_cycle_Reflector",
+      "color": [
+        0.72,
+        0.48,
+        0.21,
+        1.0
+      ],
+      "metallic": 0.67,
+      "smoothness": 0.82,
+      "emission": [
+        2.4,
+        1.2,
+        0.31
+      ]
+    },
+    {
+      "name": "dakota_stunt_cycle_Headlamp",
+      "color": [
+        0.853,
+        0.827,
+        0.703,
+        1.0
+      ],
+      "metallic": 0.38,
+      "smoothness": 0.844,
+      "emission": [
+        8.65,
+        5.04,
+        1.98
+      ]
+    },
+    {
+      "name": "dakota_stunt_cycle_Halogen",
+      "color": [
+        0.998,
+        0.929,
+        0.845,
+        1.0
+      ],
+      "metallic": 0.19,
+      "smoothness": 0.84,
+      "emission": [
+        15.3,
+        11.2,
+        5.8
+      ]
+    },
+    {
+      "name": "dakota_stunt_cycle_Canopy",
+      "color": [
+        0.016,
+        0.024,
+        0.034,
+        0.43
+      ],
+      "metallic": 0.12,
+      "smoothness": 0.861,
       "emission": [
         0.0,
         0.0,
@@ -274,5 +322,5 @@
     "Wheel_R",
     "Wheel_Side"
   ],
-  "fbxSha256": "0013174f8784d436042e88276216d97baad48a8910a9d830726b9860b9d383d6"
+  "fbxSha256": "43eb91d69610bd57fd932cb7053e510b2aea50e4d2ce5b7a80c06d40a48098ea"
 }

@@ -34,7 +34,7 @@ namespace Vigilante8.Editor
             public float metallic = 0f, smoothness = 0.5f;
         }
 
-        [SerializeField] private string selectedId = "v82_thunderbolt";
+        [SerializeField] private string selectedId = "v82_tsunami";
         private string[] names = Array.Empty<string>();
         private string[] paths = Array.Empty<string>();
         private int selected;
@@ -164,12 +164,39 @@ namespace Vigilante8.Editor
                 mat.SetColor(urp ? "_BaseColor" : "_Color", new Color(c[0], c[1], c[2], c[3]).gamma);
                 mat.SetFloat("_Metallic", Mathf.Clamp01(swatch.metallic));
                 mat.SetFloat(urp ? "_Smoothness" : "_Glossiness", Mathf.Clamp01(swatch.smoothness));
+                if (c[3] < 1f) ConfigureGlass(mat);
                 var e = swatch.emission;
                 var emission = new Color(e[0], e[1], e[2]);
                 if (emission.maxColorComponent <= 0f) continue;
                 mat.EnableKeyword("_EMISSION");
                 mat.SetColor("_EmissionColor", QualitySettings.activeColorSpace == ColorSpace.Linear
                     ? emission : emission.gamma);
+            }
+        }
+
+        private void ConfigureGlass(Material mat)
+        {
+            // No URP a face interna da lâmina de vidro também aparece pela janela oposta.
+            mat.SetOverrideTag("RenderType", "Transparent");
+            mat.renderQueue = (int)RenderQueue.Transparent;
+            mat.SetInt("_ZWrite", 0);
+            mat.SetInt("_SrcBlend", (int)BlendMode.SrcAlpha);
+            mat.SetInt("_DstBlend", (int)BlendMode.OneMinusSrcAlpha);
+            mat.DisableKeyword("_ALPHATEST_ON");
+            mat.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+            mat.SetShaderPassEnabled("ShadowCaster", false);
+            if (urp)
+            {
+                mat.SetFloat("_Surface", 1f);
+                mat.SetFloat("_Blend", 0f);
+                mat.SetInt("_Cull", (int)CullMode.Off);
+                mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                mat.SetShaderPassEnabled("DepthOnly", false);
+            }
+            else
+            {
+                mat.SetFloat("_Mode", 2f);
+                mat.EnableKeyword("_ALPHABLEND_ON");
             }
         }
 
@@ -239,7 +266,7 @@ namespace Vigilante8.Editor
             if (Vector3.Cross(front, side).sqrMagnitude < 0.9f)
                 throw new InvalidDataException("Os pivôs não definem uma orientação válida.");
             rollAxis = Vector3.Cross(Vector3.up, front);
-            initialOffset = (front * 1.31f + side * 1.77f + Vector3.up * 0.78f).normalized * (3.1f * radius);
+            initialOffset = (front * 1.31f + side * 1.77f + Vector3.up * 0.46f).normalized * (3.1f * radius);
             ResetView();
         }
 

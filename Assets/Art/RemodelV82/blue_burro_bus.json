@@ -8,17 +8,17 @@
   "sourceSha256": "387320ecad6db37e4f671c08a9ccb5732714f97aed1d416bcc349e069b338120",
   "dimensions": [
     9.63321,
-    3.08775,
+    3.10375,
     3.05655
   ],
-  "triangles": 76070,
+  "triangles": 95434,
   "materials": [
     {
       "name": "blue_burro_bus_enamel",
       "color": [
-        0.025,
-        0.135,
-        0.43,
+        0.015,
+        0.103,
+        0.318,
         1.0
       ],
       "metallic": 0.37,
@@ -64,13 +64,13 @@
     {
       "name": "blue_burro_bus_smoked glass",
       "color": [
-        0.015,
-        0.043,
-        0.06,
-        1.0
+        0.016,
+        0.024,
+        0.034,
+        0.66
       ],
-      "metallic": 0.43,
-      "smoothness": 0.796,
+      "metallic": 0.12,
+      "smoothness": 0.861,
       "emission": [
         0.0,
         0.0,
@@ -110,11 +110,27 @@
       ]
     },
     {
+      "name": "blue_burro_bus_indicator",
+      "color": [
+        0.925,
+        0.217,
+        0.007,
+        1.0
+      ],
+      "metallic": 0.13,
+      "smoothness": 0.83,
+      "emission": [
+        2.22,
+        0.412,
+        0.009
+      ]
+    },
+    {
       "name": "blue_burro_bus_stripe",
       "color": [
-        0.77,
-        0.72,
-        0.57,
+        0.818,
+        0.818,
+        0.743,
         1.0
       ],
       "metallic": 0.2,
@@ -123,6 +139,22 @@
         0.0,
         0.0,
         0.0
+      ]
+    },
+    {
+      "name": "blue_burro_bus_fluted reflector",
+      "color": [
+        0.51,
+        0.479,
+        0.341,
+        1.0
+      ],
+      "metallic": 0.79,
+      "smoothness": 0.857,
+      "emission": [
+        0.9,
+        0.626,
+        0.32
       ]
     },
     {
@@ -136,25 +168,41 @@
       "metallic": 0.3,
       "smoothness": 0.815,
       "emission": [
-        1.25,
-        0.91,
-        0.6
+        8.7,
+        5.66,
+        2.9
       ]
     },
     {
-      "name": "blue_burro_bus_indicator",
+      "name": "blue_burro_bus_halogen core",
       "color": [
-        0.925,
-        0.217,
-        0.007,
+        0.92,
+        0.71,
+        0.44,
         1.0
       ],
-      "metallic": 0.13,
-      "smoothness": 0.83,
+      "metallic": 0.23,
+      "smoothness": 0.88,
       "emission": [
-        0.54,
-        0.102,
-        0.002
+        16.1,
+        12.7,
+        7.3
+      ]
+    },
+    {
+      "name": "blue_burro_bus_edge oxide",
+      "color": [
+        0.122,
+        0.056,
+        0.021,
+        1.0
+      ],
+      "metallic": 0.19,
+      "smoothness": 0.35,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
       ]
     },
     {
@@ -262,5 +310,5 @@
     "Wheel_RL",
     "Wheel_RR"
   ],
-  "fbxSha256": "d67d550b8f7d121548f84f5997138dba07744dd2fb0006e8d140c327db452fdc"
+  "fbxSha256": "58e578431ff2edeff5fbe1608c4ac58abed28be121d4a333989400b50b76d708"
 }

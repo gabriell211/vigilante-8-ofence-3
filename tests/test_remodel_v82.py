@@ -72,3 +72,14 @@ class RemodelTests(unittest.TestCase):
                         all(0 <= v <= 1 for v in [*mat["color"], mat["metallic"], mat["smoothness"]])
                     )
                     self.assertTrue(all(math.isfinite(v) and v >= 0 for v in mat["emission"]))
+
+    def test_glass_and_lights(self):
+        for file in ART.glob("*.json"):
+            with self.subTest(model=file.stem):
+                materials = json.loads(file.read_text(encoding="utf8"))["materials"]
+                window = [m for m in materials if m["color"][3] < 1]
+                self.assertTrue(window)
+                for pane in window:
+                    self.assertGreater(pane["color"][3], 0)
+                    self.assertRegex(pane["name"].lower(), r"smoked|canopy")
+                self.assertTrue(any(max(m["emission"]) > 1 for m in materials))

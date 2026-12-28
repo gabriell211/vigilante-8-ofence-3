@@ -7,18 +7,18 @@
   ],
   "sourceSha256": "a84a1637a631367df4a657f5fde31a64793eedd1199d36164b472f80d4157d02",
   "dimensions": [
-    5.544,
-    2.29349,
-    1.86849
+    5.53613,
+    2.30949,
+    2.02492
   ],
-  "triangles": 48208,
+  "triangles": 76232,
   "materials": [
     {
       "name": "wapiti_4wd_enamel",
       "color": [
         0.068,
-        0.172,
-        0.165,
+        0.087,
+        0.035,
         1.0
       ],
       "metallic": 0.37,
@@ -64,13 +64,13 @@
     {
       "name": "wapiti_4wd_smoked glass",
       "color": [
-        0.015,
-        0.043,
-        0.06,
-        1.0
+        0.016,
+        0.024,
+        0.034,
+        0.66
       ],
-      "metallic": 0.43,
-      "smoothness": 0.796,
+      "metallic": 0.12,
+      "smoothness": 0.861,
       "emission": [
         0.0,
         0.0,
@@ -110,6 +110,22 @@
       ]
     },
     {
+      "name": "wapiti_4wd_fluted reflector",
+      "color": [
+        0.51,
+        0.479,
+        0.341,
+        1.0
+      ],
+      "metallic": 0.79,
+      "smoothness": 0.857,
+      "emission": [
+        0.9,
+        0.626,
+        0.32
+      ]
+    },
+    {
       "name": "wapiti_4wd_quartz headlight",
       "color": [
         0.76,
@@ -120,9 +136,25 @@
       "metallic": 0.3,
       "smoothness": 0.815,
       "emission": [
-        1.25,
-        0.91,
-        0.6
+        8.7,
+        5.66,
+        2.9
+      ]
+    },
+    {
+      "name": "wapiti_4wd_halogen core",
+      "color": [
+        0.92,
+        0.71,
+        0.44,
+        1.0
+      ],
+      "metallic": 0.23,
+      "smoothness": 0.88,
+      "emission": [
+        16.1,
+        12.7,
+        7.3
       ]
     },
     {
@@ -168,21 +200,37 @@
       "metallic": 0.13,
       "smoothness": 0.83,
       "emission": [
-        0.54,
-        0.102,
-        0.002
+        2.22,
+        0.412,
+        0.009
       ]
     },
     {
       "name": "wapiti_4wd_stripe",
       "color": [
-        0.55,
-        0.34,
-        0.118,
+        0.284,
+        0.113,
+        0.034,
         1.0
       ],
       "metallic": 0.2,
       "smoothness": 0.76,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "wapiti_4wd_edge oxide",
+      "color": [
+        0.122,
+        0.056,
+        0.021,
+        1.0
+      ],
+      "metallic": 0.19,
+      "smoothness": 0.35,
       "emission": [
         0.0,
         0.0,
@@ -276,5 +324,5 @@
     "Wheel_RL",
     "Wheel_RR"
   ],
-  "fbxSha256": "a7143a3777d5210ffeb01e3600a8ff3aa6e47c202c5b7a58dcc0b350def98bd8"
+  "fbxSha256": "f37c9c9ca7c3f47a89b30a6daf6a66639f17a9660fefd86d6fd2d4b219774af5"
 }

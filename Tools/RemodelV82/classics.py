@@ -23,8 +23,8 @@ SPECS = {
         0.205,
         (11, 12, 114, 110),
         (5, 7, 113, 102),
-        (0.50,),
-        (0.022, 0.108, 0.415),
+        (),
+        (0.013, 0.054, 0.246),
         0.332,
         "sport",
     ),
@@ -37,9 +37,9 @@ SPECS = {
         (25, 27, 128, 129),
         (22, 20, 144, 142),
         (),
-        (0.40, 0.013, 0.025),
+        (0.47, 0.012, 0.018),
         0.335,
-        "classic",
+        "sport",
     ),
     "marathon": (
         (0, 6),
@@ -49,10 +49,10 @@ SPECS = {
         0.216,
         (19, 0, 107, 101),
         (5, 10, 104, 111),
-        (0.39, 0.785),
-        (0.968, 0.473, 0.016),
+        (0.456,),
+        (0.914, 0.351, 0.008),
         0.343,
-        "classic",
+        "sport",
     ),
     "excelsior_stretch": (
         (0, 3),
@@ -62,8 +62,8 @@ SPECS = {
         0.195,
         (35, 47, 123, 140),
         (26, 28, 125, 135),
-        (0.225, 0.49, 0.628, 0.847),
-        (0.018, 0.022, 0.035),
+        (0.235, 0.452, 0.685, 0.867),
+        (0.009, 0.012, 0.019),
         0.32,
         "wire",
     ),
@@ -76,7 +76,7 @@ SPECS = {
         (43, 32, 128, 125),
         (42, 39, 38, 122),
         (0.70,),
-        (0.732, 0.119, 0.022),
+        (0.855, 0.147, 0.016),
         0.312,
         "sport",
     ),
@@ -100,7 +100,11 @@ def profile(pairs):
     # Weighted cubic Hermite interpolation with horizontal tangents at extrema.
     p = sorted(dict(pairs).items())
     delta = [(b - a) / (v - u) for (u, a), (v, b) in itertools.pairwise(p)]
-    grad = [0.0] + [2 * a * b / (a + b) if a * b > 0 else 0.0 for a, b in itertools.pairwise(delta)] + [0.0]
+    grad = (
+        [0.0]
+        + [2 * a * b / (a + b) if a * b > 0 else 0.0 for a, b in itertools.pairwise(delta)]
+        + [0.0]
+    )
 
     def at(x):
         if x <= p[0][0]:
@@ -151,6 +155,12 @@ class Coachwork:
             deck.insert(3, (self.ax[0] - 0.13, 0.771))
         self.height = profile(deck)
         self.cabin = [self.p[i] for i in cabin]
+        if not self.sport:
+            # Raise the brow and give the original canopy a more upright profile.
+            for i in (1, 2):
+                x, y, z = self.cabin[i]
+                delta = 0.074 if self.cab else 0.048 if self.limo else 0.072
+                self.cabin[i] = (x + (-0.084 if i == 1 else 0.018), y + 0.038, z + delta)
         self.rw = 0.266 if self.sport else (0.237 if self.gt else 0.212)
         self.arch = self.r + 0.041
 
@@ -158,16 +168,21 @@ class Coachwork:
             return g.material(key + " " + name, *args)
 
         self.m = SimpleNamespace(
-            body=M("Coachwork " + key, rgb, 0.49, 0.235, 0.82),
+            body=M("Coachwork " + key, rgb, 0.48, 0.216, 0.93),
             chrome=M("Bright nickel", (0.72, 0.728, 0.745), 0.97, 0.18, 0.25),
             alloy=M("Satin aluminium", (0.435, 0.454, 0.465), 0.86, 0.305, 0.12),
             shadow=M("Intake recess", (0.003, 0.004, 0.006), 0.03, 0.63),
             black=M("Door seals", (0.009, 0.011, 0.015), 0.12, 0.39),
             window=M("Smoked laminated glass", (0.006, 0.019, 0.028), 0.51, 0.116, 0.94),
             red=M("Ruby lens", (0.42, 0.004, 0.003), 0.23, 0.22, 0.66, (0.155, 0.002, 0.001)),
-            bulb=M("Sealed beam", (0.732, 0.695, 0.545), 0.43, 0.20, 0.51, (0.73, 0.62, 0.45)),
-            amber=M("Amber side markers", (0.79, 0.148, 0.004), 0.34, 0.19, 0.315, (0.22, 0.044, 0.001)),
-            white=M("Porcelain ivory", (0.78, 0.767, 0.675), 0.22, 0.242, 0.64),
+            bulb=M("Halogen reflector", (0.98, 0.83, 0.56), 0.12, 0.207, 0.31, (6.2, 3.52, 1.42)),
+            focus=M("Halogen core", (1, 0.899, 0.634), 0.21, 0.16, 0.56, (11.8, 8.35, 4.16)),
+            flute=M("Fluted quartz", (0.637, 0.45, 0.282), 0.47, 0.213, 0.24, (2.6, 1.23, 0.51)),
+            parchment=M("Pale enamel", (0.865, 0.796, 0.607), 0.09, 0.32, 0.28, (0.86, 0.643, 0.32)),
+            amber=M(
+                "Amber side markers", (0.79, 0.148, 0.004), 0.34, 0.19, 0.315, (1.38, 0.237, 0.012)
+            ),
+            white=M("Ivory racing inlay", (0.92, 0.92, 0.881), 0.07, 0.405, 0.21),
             gold=M("Anodized brass", (0.74, 0.444, 0.126), 0.86, 0.249, 0.36),
         )
 
@@ -217,15 +232,31 @@ class Coachwork:
                     self.edge(x, f - 0.023, s, -self.rw - 0.069),
                 ]
 
-            lid = [(x, w * t, self.crown(x, w * t)) for t in g.series(-0.77, 0.77, 12)]
+            # Fold the continuous body skin down to the cabin floor between
+            # the glazed panels. The front and rear bulkheads close the tub.
+            cabin0 = self.cabin[0][0]
+            cabin1 = self.cabin[-1][0]
+            opening = max(0.0, min(1.0, (x - cabin0 - 0.012) * 23, (cabin1 - 0.012 - x) * 23))
+            lid = []
+            for i, t in enumerate(g.series(-0.77, 0.77, 12)):
+                # The two outer stations remain at the sill. The inner ten
+                # intervals retain enough clear width for both seat cushions.
+                outer = i in (0, 12)
+                y = interp(w * t, (0.599 if t > 0 else -0.599) if outer else 0.113 * (i - 6), opening)
+                floor = self.clear + 0.187
+                lid.append((x, y, interp(self.crown(x, y), floor, 0 if outer else opening)))
             if self.pickup:
                 # The deck is inset between the two pickup side rails. Keep the
                 # inner wall editable without retaining any overlapping panels.
-                depth = 0.247 * max(0, min(1, (x - self.cabin[-1][0] - 0.137) * 30, (b - 0.22 - x) * 30))
+                depth = 0.247 * max(
+                    0, min(1, (x - self.cabin[-1][0] - 0.137) * 30, (b - 0.22 - x) * 30)
+                )
                 lid = [(u, y, z - depth * (abs(y) < 0.595)) for u, y, z in lid]
             row = side(-1)[::-1] + lid + side(1)
             rows.append(row)
-        g.grid(f"TMD {self.ids[0]:03d} and {self.ids[1]:03d} • continuous skin", rows, m.body, reverse=True)
+        g.grid(
+            f"TMD {self.ids[0]:03d} and {self.ids[1]:03d} • continuous skin", rows, m.body, reverse=True
+        )
         for side, row in zip((-1, 1), (rows[0], rows[-1])):
             x = row[0][0]
             center = (x, 0, (self.height(x) + self.clear) * 0.5)
@@ -256,7 +287,9 @@ class Coachwork:
         for s in (-1, 1):
             path = g.series(self.ax[0] + self.arch + 0.044, self.ax[1] - self.arch - 0.044, 32)
             for dz, r, mat in ((0.034, 0.018, m.body), (0.065, 0.009, m.chrome)):
-                g.pipe("Lower rocker", [self.edge(x, self.clear + dz, s, 0.012) for x in path], r, mat, 8)
+                g.pipe(
+                    "Lower rocker", [self.edge(x, self.clear + dz, s, 0.012) for x in path], r, mat, 8
+                )
             if not self.sport:
                 self.band(s, a + 0.18, b - 0.18, 0.137, 0.016, m.chrome)
                 self.band(s, a + 0.18, b - 0.18, 0.157, 0.012, m.gold if self.pickup else m.black)
@@ -303,7 +336,9 @@ class Coachwork:
             if not back:
                 for u in (-0.814, -0.005):
                     pts = [panel(u + 0.724 * t, 0.109 - 0.045 * t) for t in g.series(0, 1, 14)]
-                    g.pipe("Wiper blade", [(x - 0.012, y, z + 0.013) for x, y, z in pts], 0.009, m.black, 6)
+                    g.pipe(
+                        "Wiper blade", [(x - 0.012, y, z + 0.013) for x, y, z in pts], 0.009, m.black, 6
+                    )
                     g.pipe("Wiper arm", [panel(u + 0.11, 0.023), pts[7]], 0.009, m.black, 6)
             for row in [grid[0], grid[-1]]:
                 g.pipe("Screen seal", row, 0.019, m.black, 8)
@@ -349,11 +384,26 @@ class Coachwork:
                 g.pipe(
                     "Roof drip rail" if v else "Belt seal",
                     pts,
-                    0.021 if v else 0.015,
+                    0.023 if v else 0.016,
                     m.body if v else m.black,
                     8,
                 )
-                g.pipe("Window reveal", [(x, y + s * 0.015, z) for x, y, z in pts], 0.006, m.chrome, 6)
+                g.pipe("Window reveal", [(x, y + s * 0.019, z) for x, y, z in pts], 0.009, m.chrome, 8)
+            for u in (0.018, 0.936 if self.limo else 0.876):
+                g.pipe(
+                    "Glass gasket",
+                    [edge(u, v, s, 0.009) for v in g.series(0.013, 0.984, 12)],
+                    0.011,
+                    m.black,
+                    6,
+                )
+                g.pipe(
+                    "Glazing channel",
+                    [edge(u, v, s, 0.018) for v in g.series(0.013, 0.984, 12)],
+                    0.008,
+                    m.chrome,
+                    6,
+                )
             door_end = self.ax[1] - self.arch - 0.075
             door_start = max(a + 0.041, self.ax[0] + self.arch + 0.07)
             divs = [door_start, door_end]
@@ -369,7 +419,9 @@ class Coachwork:
                     return q + 0.036 * (1 - t)
 
                 path = [
-                    self.edge(door_x(t), interp(self.clear + 0.066, self.height(q) - 0.084, t), s, 0.005)
+                    self.edge(
+                        door_x(t), interp(self.clear + 0.066, self.height(q) - 0.084, t), s, 0.005
+                    )
                     for t in g.series(0, 1, 16)
                 ]
                 g.pipe("Door gap", path, 0.004, m.shadow, 6)
@@ -384,139 +436,400 @@ class Coachwork:
                         0.011 + dz,
                     )
                     g.box("Door lever", p, (w, 0.025, h), mat, 0.008)
+                px, py, pz = p
+                g.drum(
+                    "Recessed lock",
+                    (px + 0.055, py + s * 0.003, pz - 0.058),
+                    0.016,
+                    0.022,
+                    m.chrome,
+                    (0, s, 0),
+                    16,
+                )
+                g.box(
+                    "Keyway", (px + 0.055, py + s * 0.015, pz - 0.058), (0.004, 0.003, 0.015), m.shadow
+                )
+            g.pipe(
+                "Door return",
+                [
+                    self.edge(t, self.clear + 0.089, s, 0.002)
+                    for t in g.series(door_start + 0.037, door_end + 0.037, 24)
+                ],
+                0.0035,
+                m.shadow,
+                6,
+            )
+            if self.limo or self.pickup or self.gt:
+                for dz, material in ((0.041, m.alloy), (0.072, m.chrome)):
+                    g.pipe(
+                        "Sill plate",
+                        [
+                            self.edge(t, self.clear + dz, s, 0.017)
+                            for t in g.series(
+                                self.ax[0] + self.arch + 0.053, self.ax[1] - self.arch - 0.053, 18
+                            )
+                        ],
+                        0.017,
+                        material,
+                        8,
+                    )
             p = edge(0.054, 0.116, s)
             q = (p[0] - 0.065, s * (self.width(a) + 0.096), p[2] + 0.075)
             g.pipe("Mirror post", [p, q], 0.021, m.chrome, 10)
+            g.box("Mirror foot", p, (0.078, 0.064, 0.065), m.black, 0.025)
+            g.box(
+                "Mirror joint",
+                (q[0], q[1] - 0.069 * s, q[2] - 0.019),
+                (0.064, 0.052, 0.068),
+                m.alloy,
+                0.018,
+            )
             g.box(
                 "Mirror cap",
                 q,
                 (0.102, 0.181, 0.094),
-                m.chrome if self.cab or self.limo else m.body,
+                m.body if self.sport else m.chrome,
                 0.038,
                 segments=5,
             )
             g.box("Mirror glass", (q[0] + 0.049, q[1], q[2]), (0.011, 0.132, 0.061), m.window, 0.005)
         self.roof = roof
+        self.interior()
 
-    def end_trim(self):
-        a, b, m = self.A, self.B, self.m
+    def interior(self):
+        m = self.m
+        A, B, C, _ = self.cabin
+        a, b, c, d = (p[0] for p in self.cabin)
+        leather = g.material(
+            self.key + " leather",
+            (0.081, 0.047, 0.035) if self.pickup or self.cab else (0.034, 0.032, 0.031),
+            0.017,
+            0.54,
+        )
+        z0 = self.clear + 0.213
+        g.box("Interior tub", ((a + d) * 0.5, 0, z0), (d - a - 0.129, 1.118, 0.052), m.shadow, 0.021)
+        dash = self.crown(a, 0) - 0.061
+        g.box("Padded dashboard", (a + 0.072, 0, dash), (0.258, 1.245, 0.162), m.black, 0.054)
+        g.box(
+            "Instrument cover", (a + 0.121, -0.343, dash + 0.077), (0.241, 0.329, 0.073), leather, 0.034
+        )
+        # The glass is tinted. Keep the interior geometry focused on silhouettes.
+        row = min(c - 0.084, max(b + 0.183, a + 0.72))
+        rows = [row]
+        if self.limo or self.cab:
+            rows.append(min(c - 0.054, d - 0.21))
+        for ix in rows:
+            roofline = interp(B[2], C[2], (ix - b) / (c - b))
+            back = roofline - 0.265
+            height = back - z0 - 0.076
+            for s in (-1, 1):
+                y = s * 0.333
+                g.box("Seat pan", (ix - 0.197, y, z0 + 0.087), (0.438, 0.436, 0.136), leather, 0.054)
+                g.box(
+                    "Seat back",
+                    (ix - 0.034, y, back - height * 0.5),
+                    (0.152, 0.439, height),
+                    leather,
+                    0.056,
+                    (0, 0.085, 0),
+                )
+                g.box(
+                    "Seat insert",
+                    (ix - 0.111, y, back - height * 0.5),
+                    (0.052, 0.319, height * 0.797),
+                    m.black,
+                    0.023,
+                    (0, 0.085, 0),
+                )
+                g.box("Headrest", (ix, y, back + 0.103), (0.101, 0.277, 0.137), leather, 0.041)
+                for dy in (-0.081, 0.081):
+                    g.drum(
+                        "Head restraint post",
+                        (ix, y + dy, back + 0.011),
+                        0.008,
+                        0.093,
+                        m.alloy,
+                        (0, 0, 1),
+                        10,
+                    )
+        steering = (a + 0.325, -0.343, dash - 0.018)
+        g.pipe("Steering column", [(a + 0.145, -0.343, dash - 0.124), steering], 0.026, m.black, 10)
+        ring = [
+            (steering[0] - 0.072 * sin(t), steering[1] + 0.155 * cos(t), steering[2] + 0.137 * sin(t))
+            for t in g.series(0, 2 * pi, 40)
+        ]
+        g.pipe("Steering rim", ring, 0.017, m.black, 8)
+        for index in (0, 20, 30):
+            g.pipe("Wheel spoke", [steering, ring[index]], 0.013, m.alloy, 6)
+        g.drum("Horn button", steering, 0.043, 0.045, leather, (1, 0, 0.522), 18)
+        g.box("Cabin mirror", (b + 0.042, 0, B[2] - 0.052), (0.044, 0.215, 0.073), m.black, 0.015)
+        g.pipe(
+            "Mirror stem",
+            [(b + 0.038, 0, B[2] + 0.033), (b + 0.042, 0, B[2] - 0.049)],
+            0.009,
+            m.black,
+            6,
+        )
+        for side in (-1, 1):
+            x = interp(a, b, 0.934)
+            g.pipe(
+                "A-pillar lining",
+                [(a - 0.005, side * A[1], self.crown(a, A[1])), (x, side * B[1], B[2] - 0.011)],
+                0.017,
+                m.black,
+                8,
+            )
+
+    def scoop(self, s):
+        # Sculpted twin inlets fade flush with the existing longitudinal stripes.
+        a = self.A
+        m = self.m
+        x0 = a + 0.693
+        cy = 0.16 * s
+
+        def point(t, u):
+            x = x0 + t * 0.685
+            y = cy + (0.098 + 0.004 * t) * u
+            return (x, y, self.crown(x, y) + 0.0075 + 0.064 * (1 - t * t) ** 2 * (1 - 0.339 * u * u))
+
+        g.grid(
+            "Induction blister",
+            [[point(t, u) for u in g.series(-1, 1, 8)] for t in g.series(0, 0.985, 16)],
+            m.white,
+            reverse=True,
+        )
+        for u in (-1, 1):
+            wall = []
+            for t in g.series(0, 0.985, 16):
+                x, y, z = point(t, u)
+                wall.append([(x, y, z), (x, y + u * 0.019, self.crown(x, y) - 0.001)])
+            g.grid("Scoop flank", wall, m.body, reverse=u > 0)
+        x, y, z = point(0, 0)
+        g.box("Intake throat", (x + 0.004, y, z - 0.039), (0.022, 0.192, 0.06), m.shadow, 0.011)
+        g.pipe("Intake rim", [point(0, u) for u in g.series(-1, 1, 12)], 0.008, m.white, 6)
+        for dz in (-0.026, -0.042, -0.057):
+            g.box("Cold air vane", (x - 0.008, y, z + dz), (0.009, 0.192, 0.004), m.alloy)
+        for dy in (-0.082, 0.082):
+            g.box("Splitter tab", (x - 0.009, y + dy, z - 0.044), (0.011, 0.005, 0.043), m.black)
+
+    def sealed_beam(self, y, z, r):
+        m = self.m
+        center = (self.A - 0.006, y, z)
+        axis = (-1, 0, 0)
+        g.turned(
+            "Rolled headlight bezel",
+            center,
+            [
+                (-0.034, r * 0.94),
+                (-0.016, r),
+                (0.012, r),
+                (0.019, r * 0.94),
+                (0.018, r * 0.869),
+                (0.008, r * 0.834),
+                (-0.024, r * 0.834),
+            ],
+            m.chrome,
+            axis,
+            40,
+        )
+        g.drum("Lamp gasket", center, r * 0.869, 0.025, m.black, axis, 36)
+        g.turned(
+            "Parabolic reflector",
+            center,
+            [(0.012, r * 0.824), (0.018, r * 0.755), (0.023, r * 0.602), (0.026, r * 0.472)],
+            m.bulb,
+            axis,
+            36,
+        )
+        g.drum("Hot spot", (self.A - 0.031, y, z), r * 0.478, 0.0025, m.focus, axis, 36)
+        for j in (-6, -4, -2, 0, 2, 4, 6):
+            dy = j * 0.112 * r
+            dz = sqrt((0.79 * r) ** 2 - dy**2)
+            g.pipe(
+                "Refractor rib",
+                [(self.A - 0.034 + 0.013 * t * t, y + dy, z + dz * t) for t in g.series(-1, 1, 6)],
+                0.0018,
+                m.flute,
+                5,
+            )
+        for angle in (pi * 0.25, pi * 0.75, pi * 1.25, pi * 1.75):
+            g.drum(
+                "Lens screw",
+                (self.A - 0.027, y + r * 0.945 * cos(angle), z + r * 0.945 * sin(angle)),
+                0.004,
+                0.006,
+                m.black,
+                axis,
+                8,
+            )
+
+    def quadrature(self, x, y, z, width, height, pitch):
+        m = self.m
+        for shift, sizing, panel in (
+            (0, 1, m.chrome),
+            (0.006, 0.921, m.black),
+            (0.013, 0.812, m.bulb),
+            (0.016, 0.576, m.focus),
+        ):
+            g.box(
+                "Headlight insert",
+                (x - shift * cos(pitch), y, z + shift * sin(pitch)),
+                (0.011, width * sizing, height * sizing),
+                panel,
+                0.004,
+                (0, pitch, 0),
+                2,
+            )
+        for t in g.series(-0.335, 0.335, 7):
+            g.box(
+                "Lamp fluting",
+                (x - 0.024 * cos(pitch), y + width * t, z + 0.024 * sin(pitch)),
+                (0.002, 0.0035, height * 0.748),
+                m.flute,
+                0,
+                (0, pitch, 0),
+            )
+
+    def wedge_lamps(self, s):
+        a, m = self.A, self.m
+        # Twin lamps mounted flush in a shared inclined pod.
+        pitch = 0.876
+        x, y = a + 0.327, s * 0.421
+        z = self.crown(x, y) - 0.003
+        g.box(
+            "Lamp carrier",
+            (x + 0.016, y, z - 0.041),
+            (0.091, 0.382, 0.177),
+            m.black,
+            0.014,
+            (0, pitch, 0),
+        )
+        g.box("Lamp frame", (x, y, z), (0.019, 0.382, 0.185), m.body, 0.008, (0, pitch, 0))
+        for u in (-0.091, 0.091):
+            self.quadrature(x - 0.007, y + u, z + 0.008, 0.176, 0.16, pitch)
+        g.box("Auxiliary inlet", (a + 0.065, s * 0.393, 0.29), (0.103, 0.371, 0.112), m.shadow, 0.032)
+        g.box("Fog light", (a + 0.016, s * 0.485, 0.291), (0.034, 0.119, 0.062), m.bulb, 0.011)
+        for j in (-1, 0, 1):
+            g.box(
+                "Intake fins",
+                (a + 0.006, s * 0.308, 0.291 + j * 0.028),
+                (0.014, 0.183, 0.009),
+                m.alloy,
+                0.002,
+            )
+        g.box(
+            "Side marker", self.edge(a + 0.267, 0.366, s, 0.007), (0.096, 0.018, 0.034), m.amber, 0.007
+        )
+
+    def nose(self):
+        a, m = self.A, self.m
         h = self.height(a + 0.09)
         w = self.width(a + 0.09)
-        satin = m.body if self.sport else m.chrome
         if self.sport:
             for s in (-1, 1):
-                g.box(
-                    "Blade air intake",
-                    (a + 0.084, s * 0.31, 0.285),
-                    (0.089, 0.425, 0.087),
-                    m.black,
-                    0.028,
-                )
-                for i in range(3):
-                    g.box(
-                        "Blade louvre",
-                        (a + 0.036, s * 0.31, 0.258 + i * 0.027),
-                        (0.016, 0.371, 0.007),
-                        m.alloy,
-                        0.003,
-                    )
-                for dx, dy, dz, mat in ((0.175, 0.313, 0.008, m.black), (0.133, 0.262, 0.012, m.bulb)):
-
-                    def lens(t, u, dx=dx, dy=dy, dz=dz, s=s):
-                        x = a + 0.346 + dx * t + 0.092 * u
-                        y = s * (0.436 + dy * (u - 0.5))
-                        return x, y, self.crown(x, y) + dz
-
-                    g.grid(
-                        "Recessed projector",
-                        [[lens(t, u) for u in g.series(0, 1, 5)] for t in g.series(-0.5, 0.5, 7)],
-                        mat,
-                        reverse=s > 0,
-                    )
-                for u in (0.24, 0.49, 0.74):
-                    g.pipe("Lens rib", [lens(t, u) for t in g.series(-0.5, 0.5, 7)], 0.004, m.alloy, 6)
-            g.box("Chin splitter", (a + 0.146, 0, 0.196), (0.235, w * 2, 0.046), m.black, 0.022)
-        else:
-            y = 0.374 if self.limo else (0.492 if self.pickup else (0.405 if self.cab else 0.482))
-            z = h - 0.185
-            ht = 0.245 if not self.limo else 0.39
-            for x, dy, dz, mat in ((0.071, 0.052, 0.042, m.chrome), (0.047, 0, 0, m.shadow)):
-                g.box(
-                    "Radiator surround",
-                    (a + x, 0, z - (0.064 if self.limo else 0)),
-                    (0.041, 2 * y + dy, ht + dz),
-                    mat,
-                    0.015,
-                )
-            if self.limo or self.pickup:
-                for y0 in g.series(-y + 0.023, y - 0.023, 23):
-                    g.box(
-                        "Vertical grille slat",
-                        (a + 0.019, y0, z - (0.064 if self.limo else 0)),
-                        (0.019, 0.012, ht - 0.019),
-                        m.chrome,
-                        0.004,
-                    )
-            else:
-                for dz in g.series(-0.099, 0.099, 6):
-                    g.box(
-                        "Grille bars",
-                        (a + 0.022, 0, z + dz),
-                        (0.018, 2 * y - 0.018, 0.011),
-                        m.alloy,
-                        0.004,
-                    )
-            g.box("Crest", (a + 0.002, 0, z), (0.021, 0.061, 0.082), m.gold, 0.009)
-            for s in (-1, 1):
-                span = w - y - 0.067
-                ym = (y + 0.039 + span * 0.5) * s
-                g.box("Light fascia", (a + 0.072, ym, z), (0.059, span, 0.221), m.black, 0.025)
+                self.wedge_lamps(s)
+            g.box("Chin splitter", (a + 0.122, 0, 0.189), (0.229, 2 * w + 0.067, 0.044), m.black, 0.02)
+            g.box("Center air dam", (a + 0.041, 0, 0.279), (0.09, 0.333, 0.104), m.shadow, 0.025)
+            for j in range(-3, 4):
+                g.box("Inlet divider", (a - 0.005, j * 0.041, 0.279), (0.019, 0.012, 0.086), m.black)
+            return
+        y = 0.367 if self.limo else 0.47 if self.cab else 0.377 if self.gt else 0.328
+        z = h - 0.188
+        ht = 0.392 if self.limo else 0.235
+        cz = z - (0.063 if self.limo else 0)
+        # A single black recess joins the grille and both pairs of lamps.
+        g.box(
+            "Full-width lamp housing", (a + 0.058, 0, z), (0.088, 2 * w - 0.019, 0.272), m.chrome, 0.026
+        )
+        g.box("Black fascia", (a + 0.026, 0, z), (0.041, 2 * w - 0.051, 0.237), m.shadow, 0.016)
+        for u, dy, dz, mat in ((0.012, 0.045, 0.025, m.chrome), (-0.005, 0, 0, m.shadow)):
+            g.box("Radiator edging", (a + u, 0, cz), (0.034, y * 2 + dy, ht + dz), mat, 0.012)
+        for t in g.series(-y + 0.014, y - 0.014, 28):
+            g.box(
+                "Grille ribs",
+                (a - 0.027, t, cz),
+                (0.012, 0.007, ht - 0.013),
+                m.alloy if self.limo else m.black,
+                0.002,
+                segments=1,
+            )
+        for t in g.series(-ht * 0.43, ht * 0.43, 6 if self.limo else 4):
+            g.box(
+                "Radiator blade",
+                (a - 0.034, 0, cz + t),
+                (0.02, 2 * y - 0.019, 0.009),
+                m.chrome if self.pickup or self.cab else m.alloy,
+                0.003,
+                segments=2,
+            )
+        g.box("Crest plate", (a - 0.044, 0, cz), (0.024, 0.078, 0.077), m.black, 0.01)
+        g.box("Radiator crest", (a - 0.06, 0, cz), (0.016, 0.043, 0.055), m.gold, 0.006, (0.69, 0, 0))
+        bz = cz - 0.5 * ht - 0.089
+        g.box("Impact bar", (a + 0.042, 0, bz), (0.192, 2 * w + 0.079, 0.146), m.chrome, 0.044)
+        g.box("Impact insert", (a - 0.053, 0, bz), (0.025, 2 * w - 0.016, 0.036), m.black, 0.012)
+        g.box("Lower radiator", (a + 0.076, 0, bz - 0.112), (0.051, 0.754, 0.088), m.shadow, 0.015)
+        for j in range(-1, 2):
+            g.box(
+                "Air dam blade", (a + 0.046, 0, bz - 0.112 + j * 0.024), (0.017, 0.716, 0.008), m.alloy
+            )
+        self.plate(a - 0.069, bz - 0.042)
+        for s in (-1, 1):
+            span = w - y - 0.057
+            ym = s * (y + 0.025 + 0.5 * span)
+            for j in (-1, 1):
                 if self.limo:
-                    for q in [-1, 1]:
-                        g.box(
-                            "Cut crystal",
-                            (a + 0.037, ym + s * q * span * 0.243, z),
-                            (0.052, span * 0.438, 0.163),
-                            m.bulb,
-                            0.015,
-                        )
-                        for t in range(-3, 4):
-                            g.box(
-                                "Fluted glass",
-                                (a + 0.009, ym + s * q * span * 0.243 + 0.022 * t, z),
-                                (0.004, 0.006, 0.147),
-                                m.white,
-                            )
+                    self.quadrature(a + 0.002, ym + span * j * 0.242, z, span * 0.451, 0.184, 0)
                 else:
-                    n = 1 if self.pickup else 2
-                    r = min(0.10, span * 0.463 / n)
-                    for j in range(n):
-                        yc = ym + span * (j + 0.5) / n - span * 0.5
-                        for u, f, d, mat in (
-                            (0.04, 1, 0.062, m.chrome),
-                            (0.014, 0.862, 0.028, m.black),
-                            (0.003, 0.79, 0.018, m.bulb),
-                        ):
-                            g.drum("Headlight", (a + u, yc, z), r * f, d, mat, (-1, 0, 0), 32, 0.005)
-                        for dx in [-0.033, 0, 0.033]:
-                            g.box("Lens flute", (a - 0.006, yc + dx, z), (0.004, 0.005, r * 1.27), m.white)
-                g.box("Indicator", (a + 0.018, ym, z - 0.146), (0.06, span * 0.61, 0.045), m.amber, 0.016)
-                x = a + 0.257
+                    self.sealed_beam(ym + span * j * 0.244, z, min(0.108, span * 0.241))
+            g.box("Signal bezel", (a - 0.041, ym, bz), (0.057, span * 0.607, 0.074), m.black, 0.016)
+            g.box("Turn signal", (a - 0.069, ym, bz), (0.021, span * 0.528, 0.046), m.amber, 0.009)
+            for j in range(-3, 4):
                 g.box(
-                    "Corner repeater",
-                    self.edge(x, self.height(x) - 0.231, s, 0.009),
-                    (0.107, 0.019, 0.044),
-                    m.amber,
-                    0.007,
+                    "Signal flute",
+                    (a - 0.082, ym + span * 0.061 * j, bz),
+                    (0.006, 0.004, 0.037),
+                    m.flute,
                 )
-            bz = z - (0.333 if self.limo else 0.251)
-            g.box("Impact bar", (a + 0.052, 0, bz), (0.182, w * 2 + 0.058, 0.136), satin, 0.043)
-            g.box("Impact insert", (a - 0.039, 0, bz), (0.029, 2 * w - 0.05, 0.045), m.black, 0.014)
-            g.box("Lower radiator", (a + 0.077, 0, bz - 0.117), (0.054, 0.684, 0.074), m.black, 0.018)
-            for u in (-0.023, 0.001, 0.024):
-                g.box("Air dam blade", (a + 0.05, 0, bz - 0.117 + u), (0.021, 0.656, 0.009), m.alloy, 0.003)
-            for s in (-1, 1):
-                g.box("Overrider", (a - 0.036, s * 0.442, bz), (0.087, 0.062, 0.183), m.chrome, 0.025)
+            x = a + 0.265
+            g.box(
+                "Corner repeater",
+                self.edge(x, self.height(x) - 0.228, s, 0.009),
+                (0.111, 0.022, 0.033),
+                m.amber,
+                0.009,
+            )
+            g.box(
+                "Bumper return",
+                (a + 0.094, s * (w + 0.007), bz),
+                (0.219, 0.052, 0.118),
+                m.chrome,
+                0.023,
+            )
+            g.box("Overrider", (a - 0.052, s * 0.313, bz), (0.088, 0.058, 0.192), m.chrome, 0.022)
+            g.drum("Bar bolt", (a - 0.099, s * 0.313, bz), 0.009, 0.009, m.alloy, (-1, 0, 0), 10)
+
+    def plate(self, x, z):
+        m = self.m
+        g.box("Registration frame", (x, 0, z), (0.037, 0.342, 0.164), m.shadow, 0.014)
+        g.box("Registration face", (x - 0.022, 0, z), (0.015, 0.314, 0.133), m.alloy, 0.006)
+        for y in (-0.126, 0.126):
+            g.drum("Plate bolt", (x - 0.032, y, z + 0.048), 0.006, 0.009, m.black, (-1, 0, 0), 10)
+        for j, character in enumerate(
+            ("101101101101010", "111101111101111", "000000111000000", "111001111100111")
+        ):
+            for i, ink in enumerate(character):
+                if ink == "1":
+                    g.box(
+                        "Embossed type",
+                        (x - 0.032, 0.093 - 0.051 * j - 0.012 * (i % 3), z + 0.027 - 0.015 * (i // 3)),
+                        (0.006, 0.012, 0.015),
+                        m.black,
+                    )
+
+    def end_trim(self):
+        b, m = self.B, self.m
+        self.nose()
+        satin = m.body if self.sport else m.chrome
         h = self.height(b - 0.086)
         w = self.width(b - 0.086)
         g.box(
@@ -538,10 +851,14 @@ class Coachwork:
                         (0.023, 0.078, m.red),
                         (0.016, 0.032, m.amber if n else m.red),
                     ):
-                        g.drum("Tail lens", (b - x, center, h - 0.16), r, 0.027, mat, (1, 0, 0), 32, 0.006)
+                        g.drum(
+                            "Tail lens", (b - x, center, h - 0.16), r, 0.027, mat, (1, 0, 0), 32, 0.006
+                        )
             elif self.limo:
                 for mat, dx, ly, lz in ((m.chrome, 0.043, 0.173, 0.274), (m.red, 0.022, 0.141, 0.245)):
-                    g.box("Opera lamp", (b - dx, s * (w - 0.128), h - 0.158), (0.045, ly, lz), mat, 0.02)
+                    g.box(
+                        "Opera lamp", (b - dx, s * (w - 0.128), h - 0.158), (0.045, ly, lz), mat, 0.02
+                    )
                 for n in range(3):
                     g.box(
                         "Tail brightwork",
@@ -609,15 +926,49 @@ class Coachwork:
             g.pipe("Hood shut line", seam, 0.004, m.black, 6)
         if self.gt:
             for s in (-1, 1):
+                self.scoop(s)
+                for y in (0.038, 0.283):
+                    g.pipe(
+                        "Pinstripe keyline",
+                        [
+                            (x, s * y, self.crown(x, y) + 0.006)
+                            for x in g.series(a + 0.085, self.cabin[0][0] - 0.08, 42)
+                        ],
+                        0.004,
+                        m.black,
+                        6,
+                    )
+                for j in range(5):
+                    x = a + 1.029 + 0.061 * j
+                    y = 0.426 * s
+                    z = self.crown(x, y)
+                    g.box(
+                        "Heat extractor",
+                        (x, y, z + 0.004),
+                        (0.043, 0.168, 0.012),
+                        m.shadow,
+                        0.005,
+                        (0, -0.056, -0.15 * s),
+                        2,
+                    )
+                    g.box(
+                        "Louver lip",
+                        (x - 0.009, y, z + 0.013),
+                        (0.021, 0.167, 0.01),
+                        m.body,
+                        0.004,
+                        (0, -0.31, -0.15 * s),
+                        2,
+                    )
                 for lo, hi in [
                     (a + 0.084, self.cabin[0][0] - 0.048),
                     (self.cabin[-1][0] + 0.097, b - 0.086),
                 ]:
-                    for u, v in [(0.032, 0.238), (0.249, 0.262)]:
+                    for u, v in [(0.043, 0.278), (0.291, 0.307)]:
                         g.grid(
                             "Racing stripe",
                             [
-                                [(x, y, self.crown(x, y) + 0.004) for y in (s * u, s * v)]
+                                [(x, y, self.crown(x, y) + 0.006) for y in (s * u, s * v)]
                                 for x in g.series(lo, hi, 44)
                             ],
                             m.white,
@@ -628,7 +979,7 @@ class Coachwork:
                     [
                         [
                             tuple(v + (i == 2) * 0.004 for i, v in enumerate(self.roof(u, t)))
-                            for u in (s * 0.052, s * 0.384)
+                            for u in (s * 0.074, s * 0.441)
                         ]
                         for t in g.series(0.01, 0.99, 18)
                     ],
@@ -637,15 +988,15 @@ class Coachwork:
                 )
                 g.box(
                     "Deck spoiler support",
-                    (b - 0.308, s * 0.602, self.height(b - 0.308) + 0.043),
-                    (0.144, 0.048, 0.155),
+                    (b - 0.308, s * 0.602, self.height(b - 0.308) + 0.057),
+                    (0.144, 0.048, 0.198),
                     m.black,
                     0.014,
                 )
             g.box(
                 "Deck spoiler",
                 (b - 0.289, 0, self.height(b - 0.308) + 0.134),
-                (0.229, 1.723, 0.052),
+                (0.218, 1.719, 0.063),
                 m.body,
                 0.023,
                 (0, -0.14, 0),
@@ -678,8 +1029,28 @@ class Coachwork:
                     m.chrome,
                     10,
                 )
+                # The stainless bed rail sits above the outer side of the tub.
+                for mark in (0.06, 0.956):
+                    x = interp(x0, x1, mark)
+                    g.drum(
+                        "Tub stanchion",
+                        (x, s * 0.699, self.crown(x, 0.699) + 0.034),
+                        0.021,
+                        0.133,
+                        m.chrome,
+                        (0, 0, 1),
+                        14,
+                    )
                 for j in range(3):
                     x = a + 1.255 + j * 0.058
+                    g.box(
+                        "Fender brake duct",
+                        self.edge(x + 0.019, 0.627, s, 0.005),
+                        (0.043, 0.021, 0.157),
+                        m.shadow,
+                        0.007,
+                        (0, -0.32, 0),
+                    )
                     g.box(
                         "Fender scalpel",
                         self.edge(x, 0.633, s, 0.002),
@@ -696,7 +1067,7 @@ class Coachwork:
                     self.band(s, x, x + 0.065, 0.245, 0.065, m.white if i % 2 else m.black)
             x, y, z = self.roof(0, 0.42)
             g.box("Meter plinth", (x, 0, z + 0.008), (0.246, 0.58, 0.065), m.black, 0.021)
-            g.box("Taxi roof lamp", (x, 0, z + 0.103), (0.194, 0.524, 0.171), m.bulb, 0.042)
+            g.box("Taxi roof lamp", (x, 0, z + 0.103), (0.194, 0.524, 0.171), m.parchment, 0.042)
             # Block lettering remains mesh data on FBX export.
             for j, letter in enumerate(
                 ("111010010010010", "010101111101101", "101101010101101", "111010010010111")
@@ -715,6 +1086,16 @@ class Coachwork:
                         )
         if self.limo:
             for s in (-1, 1):
+                g.pipe(
+                    "Opera chrome strip",
+                    [
+                        self.edge(v, self.height(v) - 0.123, s, 0.013)
+                        for v in g.series(a + 0.174, b - 0.193, 56)
+                    ],
+                    0.012,
+                    m.chrome,
+                    8,
+                )
                 for x in (self.ax[1] - 0.271, self.ax[1] - 0.197, self.ax[1] - 0.123):
                     g.box(
                         "Opera moulding",
@@ -736,10 +1117,35 @@ class Coachwork:
             )
         if self.sport:
             for s in (-1, 1):
-                for i in range(6):
-                    x = 0.148 + 0.081 * i
-                    p = self.edge(x, 0.523, s, 0.014)
-                    g.box("Side air exit", p, (0.045, 0.037, 0.301), m.black, 0.015, (0, 0.34, 0))
+                g.box(
+                    "Side radiator well",
+                    self.edge(0.385, 0.531, s, 0.007),
+                    (0.468, 0.039, 0.284),
+                    m.shadow,
+                    0.017,
+                    (0, 0.273, 0),
+                )
+                for i in range(7):
+                    x = 0.179 + 0.069 * i
+                    p = self.edge(x, 0.532, s, 0.032)
+                    g.box(
+                        "Louver blade",
+                        p,
+                        (0.026, 0.048, 0.305),
+                        m.black,
+                        0.007,
+                        (0, 0.273, -s * 0.33),
+                        2,
+                    )
+                for dz in (-0.151, 0.151):
+                    x = 0.385 + dz * 0.273
+                    g.box(
+                        "Vent flange",
+                        self.edge(x, 0.531 + dz, s, 0.029),
+                        (0.486, 0.041, 0.027),
+                        m.body,
+                        0.011,
+                    )
                 g.box(
                     "Wing support",
                     (b - 0.311, s * 0.474, 0.952),
@@ -756,7 +1162,9 @@ class Coachwork:
                     0.016,
                     (0, -0.11, 0),
                 )
-            g.box("Aerofoil", (b - 0.226, 0, 1.118), (0.242, 1.655, 0.048), m.body, 0.023, (0, -0.114, 0))
+            g.box(
+                "Aerofoil", (b - 0.226, 0, 1.118), (0.242, 1.655, 0.048), m.body, 0.023, (0, -0.114, 0)
+            )
 
 
 def build(key, groups):

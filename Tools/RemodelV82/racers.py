@@ -25,7 +25,9 @@ def sampled(knots, x):
     (a, u), (b, v) = knots[i : i + 2]
     t = max(0, min(1, (x - a) / (b - a)))
     return (
-        u + (v - u) * t * t * (3 - 2 * t) + (b - a) * t * (1 - t) * ((1 - t) * slope(i) - t * slope(i + 1))
+        u
+        + (v - u) * t * t * (3 - 2 * t)
+        + (b - a) * t * (1 - t) * ((1 - t) * slope(i) - t * slope(i + 1))
     )
 
 
@@ -33,7 +35,7 @@ def finishes(key):
     global paint, carbon, black, bronze, chrome, hot, clear, white, ruby, glass
     paint = g.material(
         key + "_pearl",
-        (0.674, 0.014, 0.011) if key == "tsunami" else (0.008, 0.274, 0.252),
+        (0.576, 0.011, 0.009) if key == "tsunami" else (0.012, 0.198, 0.185),
         0.49,
         0.22,
         0.71,
@@ -43,14 +45,26 @@ def finishes(key):
     bronze = g.material("Titanium", (0.257, 0.159, 0.084), 0.845, 0.305)
     chrome = g.material("Nickel", (0.46, 0.50, 0.54), 0.91, 0.18)
     white = g.material("Porcelain", (0.92, 0.896, 0.807), 0.22, 0.221, 0.395)
-    hot = g.material("Marker", (0.99, 0.179, 0.008), 0.32, 0.21, 0.53, (0.84, 0.11, 0.003))
-    ruby = g.material("Ruby", (0.525, 0.002, 0.003), 0.35, 0.165, 0.53, (0.65, 0.001, 0.002))
-    clear = g.material("Headlight", (0.724, 0.845, 1), 0.286, 0.144, 0.46, (1.74, 1.8, 1.896))
+    hot = g.material(
+        "Marker", (0.99, 0.179, 0.008), 0.32, 0.21, 0.53, (0.84, 0.11, 0.003)
+    )
+    ruby = g.material(
+        "Ruby", (0.525, 0.002, 0.003), 0.35, 0.165, 0.53, (0.65, 0.001, 0.002)
+    )
+    clear = g.material(
+        "Headlight", (0.724, 0.845, 1), 0.286, 0.144, 0.46, (8.1, 5.27, 2.93)
+    )
     glass = g.material("Smoked", (0.009, 0.026, 0.044), 0.39, 0.114, 0.44)
 
 
 def prism(name, outline, depth, mat, r=0.004):
-    return solid(name, outline, [(x + depth[0], y + depth[1], z + depth[2]) for x, y, z in outline], mat, r)
+    return solid(
+        name,
+        outline,
+        [(x + depth[0], y + depth[1], z + depth[2]) for x, y, z in outline],
+        mat,
+        r,
+    )
 
 
 def formula(d):
@@ -59,12 +73,18 @@ def formula(d):
 
     def coords(k):
         return [
-            (-round(z * 256) * scale, (round(x * 256) - 0.5) * scale, round(y * 256) * scale + 0.373)
+            (
+                -round(z * 256) * scale,
+                (round(x * 256) - 0.5) * scale,
+                round(y * 256) * scale + 0.373,
+            )
             for x, y, z in d[k][0]
         ]
 
     f, r = coords(1), coords(21)
-    top = [(f[j][0], f[j][2]) for j in [33, 18, 17, 30, 32]] + [(r[j][0], r[j][2]) for j in [13, 15]]
+    top = [(f[j][0], f[j][2]) for j in [33, 18, 17, 30, 32]] + [
+        (r[j][0], r[j][2]) for j in [13, 15]
+    ]
     waist = [(f[j][0], f[j][2]) for j in [33, 35, 26, 19, 21, 20, 22]] + [
         (r[j][0], r[j][2]) for j in [11, 15]
     ]
@@ -91,7 +111,9 @@ def formula(d):
         t, _w, _b, _a, k = dims(x)
         return (x, q * k, t - 0.051 * q * q + dz)
 
-    xs = sorted(set(series(nose + 0.004, tail - 0.006, 108) + [a for a, b in top[1:-1]]))
+    xs = sorted(
+        set(series(nose + 0.004, tail - 0.006, 108) + [a for a, b in top[1:-1]])
+    )
     rows = []
     for x in xs:
         t, w, b, a, k = dims(x)
@@ -116,6 +138,69 @@ def formula(d):
         rows.append(row)
     shell = grid("TMD_001_021 | carenagem", rows, paint, True, True)
     shell["source"] = "001 + 021"
+    # Recess the central monocoque under the new clear canopy.
+    shell.data.materials.append(black)
+
+    def cockpit(x, y):
+        u = (x + 0.816) / 1.584
+        if u <= 0 or u >= 1:
+            return 0
+        w = (dims(x)[4] + 0.109) * sin(pi * u) ** 0.37
+        return max(0, min(1, (w - abs(y)) / 0.114)) * sin(pi * u) ** 0.74
+
+    for v in shell.data.vertices:
+        x, y, z = v.co
+        if z > dims(x)[0] - 0.105:
+            v.co.z -= 0.244 * cockpit(x, y)
+    shell.data.update()
+    for poly in shell.data.polygons:
+        x, y, z = poly.center
+        if cockpit(x, y) > 0.006 and z > dims(x)[0] - 0.39:
+            poly.material_index = 1
+    suede = g.material("Alcantara", (0.036, 0.031, 0.028), 0.06, 0.63)
+    box(
+        "Banco moldado",
+        (0.349, 0, 1.095),
+        (0.161, 0.382, 0.338),
+        suede,
+        0.072,
+        (0, -0.25, 0),
+        5,
+    )
+    box("Apoio de cabeça", (0.44, 0, 1.254), (0.152, 0.218, 0.101), carbon, 0.039)
+    for s in [-1, 1]:
+        pipe(
+            "Cinto de competição",
+            [
+                (0.315, 0.114 * s, 1.239),
+                (0.209, 0.108 * s, 1.109),
+                (0.171, 0.075 * s, 0.996),
+            ],
+            0.018,
+            paint,
+            9,
+        )
+    box("Instrumentação", (-0.36, 0, 0.948), (0.153, 0.379, 0.087), carbon, 0.03)
+    box("Volante", (-0.159, 0, 0.996), (0.047, 0.324, 0.086), black, 0.02)
+    for s in [-1, 1]:
+        box(
+            "Empunhadura",
+            (-0.154, s * 0.154, 1.008),
+            (0.067, 0.038, 0.152),
+            suede,
+            0.018,
+        )
+        for j in range(4):
+            drum(
+                "Controle",
+                (-0.132, s * (0.034 + 0.024 * j), 1.013),
+                0.006,
+                0.018,
+                hot if j == 0 else chrome,
+                (1, 0, 0),
+                10,
+            )
+
     for row in [rows[0], rows[-1]]:
         g.mesh("Fecho", row, [tuple(range(len(row)))], carbon)
     # Curved fighter canopy following the narrow central spine.
@@ -125,9 +210,15 @@ def formula(d):
         t, _w, _b, _a, k = dims(x)
         u = (x + 0.816) / 1.584
         half = (k + 0.109) * max(0.007, sin(pi * u)) ** 0.37
-        return (x, q * half, t + 0.035 - 0.118 * q * q + 0.078 * sin(pi * u) * (1 - q * q))
+        return (
+            x,
+            q * half,
+            t + 0.035 - 0.118 * q * q + 0.078 * sin(pi * u) * (1 - q * q),
+        )
 
-    grid("Canopy", [[hood(x, q) for q in series(-1, 1, 28)] for x in cover], glass, True)
+    grid(
+        "Canopy", [[hood(x, q) for q in series(-1, 1, 28)] for x in cover], glass, True
+    )
     for q in [-1, 1]:
         pipe("Selante", [hood(x, q) for x in cover], 0.021, carbon, 8)
         pipe("Filete", [hood(x, q * 0.969) for x in cover], 0.006, white)
@@ -135,7 +226,13 @@ def formula(d):
         pipe("Arco", [hood(x, q) for q in series(-1, 1, 26)], 0.014, carbon, 8)
     # Central vent and split raised spine.
     for x in series(0.825, 1.236, 9):
-        pipe("Grelha", [upper(x, q, 0.006) for q in series(-0.67, 0.67, 11)], 0.015, carbon, 8)
+        pipe(
+            "Grelha",
+            [upper(x, q, 0.006) for q in series(-0.67, 0.67, 11)],
+            0.015,
+            carbon,
+            8,
+        )
     for s in [-1, 1]:
         # Shoulder stripes taper and follow the source's flared side pods.
         for u, v, m in [(0.08, 0.244, white), (0.282, 0.313, bronze)]:
@@ -144,7 +241,11 @@ def formula(d):
                 t, w, b, a, k = dims(x)
                 ribbon.append(
                     [
-                        (x, s * (k + (w - k) * (1 - j)), a + 0.012 + (t - 0.042 - a) * j + 0.026)
+                        (
+                            x,
+                            s * (k + (w - k) * (1 - j)),
+                            a + 0.012 + (t - 0.042 - a) * j + 0.026,
+                        )
                         for j in [u, v]
                     ]
                 )
@@ -153,15 +254,31 @@ def formula(d):
         wall = []
         for x in series(-0.346, 0.707, 29):
             t, w, b, a, k = dims(x)
-            wall.append([(x, s * (w + 0.005), a - 0.052), (x, s * (0.91 * w + 0.014), b + 0.129)])
+            wall.append(
+                [
+                    (x, s * (w + 0.005), a - 0.052),
+                    (x, s * (0.91 * w + 0.014), b + 0.129),
+                ]
+            )
         grid("Duto do radiador", wall, black, s < 0)
-        pipe("Moldura", [pt[0] for pt in wall] + [pt[1] for pt in wall[::-1]], 0.019, carbon, 8, True)
+        pipe(
+            "Moldura",
+            [pt[0] for pt in wall] + [pt[1] for pt in wall[::-1]],
+            0.019,
+            carbon,
+            8,
+            True,
+        )
         for line in wall[2:-1:2]:
             pipe("Aleta", line, 0.009, chrome)
         # Rear exhaust, mirrors and exposed pushrod suspension.
         pipe(
             "Retrovisor",
-            [(-0.41, s * 0.413, 0.85), (-0.51, s * 0.618, 0.986), (-0.491, s * 0.7, 1.004)],
+            [
+                (-0.41, s * 0.413, 0.85),
+                (-0.51, s * 0.618, 0.986),
+                (-0.491, s * 0.7, 1.004),
+            ],
             0.018,
             carbon,
             8,
@@ -175,7 +292,14 @@ def formula(d):
             (0, 0, s * 0.32),
             5,
         )
-        box("Lente", (-0.43, s * 0.749, 1.011), (0.012, 0.181, 0.059), glass, 0.005, (0, 0, s * 0.32))
+        box(
+            "Lente",
+            (-0.43, s * 0.749, 1.011),
+            (0.012, 0.181, 0.059),
+            glass,
+            0.005,
+            (0, 0, s * 0.32),
+        )
         for j in range(3):
             low = (0.368 + 0.13 * j, s * 0.363, 0.414 + 0.098 * j)
             high = (1.246, s * (0.31 + 0.087 * j), 0.685)
@@ -189,7 +313,13 @@ def formula(d):
             turned(
                 "Escape",
                 high,
-                [(-0.06, 0.051), (0.196, 0.059), (0.209, 0.058), (0.211, 0.047), (0.057, 0.043)],
+                [
+                    (-0.06, 0.051),
+                    (0.196, 0.059),
+                    (0.209, 0.058),
+                    (0.211, 0.047),
+                    (0.057, 0.043),
+                ],
                 chrome,
                 (1, 0, 0.18),
                 28,
@@ -212,10 +342,26 @@ def formula(d):
         )
         for index, (x0, grp, yy) in enumerate([(-1.274, 7, 0.92), (1.283, 9, 0.956)]):
             section = d[grp][0]
-            rad = (max(pt[2] for pt in section) - min(pt[2] for pt in section)) * 0.5 * 256 * scale * 0.865
-            wid = (max(pt[0] for pt in section) - min(pt[0] for pt in section)) * 256 * scale * 0.666
+            rad = (
+                (max(pt[2] for pt in section) - min(pt[2] for pt in section))
+                * 0.5
+                * 256
+                * scale
+                * 0.865
+            )
+            wid = (
+                (max(pt[0] for pt in section) - min(pt[0] for pt in section))
+                * 256
+                * scale
+                * 0.666
+            )
             rolling.wheel(
-                ("F" if index == 0 else "R") + ("L" if s < 0 else "R"), x0, s * yy, rad, wid, "sport"
+                ("F" if index == 0 else "R") + ("L" if s < 0 else "R"),
+                x0,
+                s * yy,
+                rad,
+                wid,
+                "sport",
             )
             for z in (rad - 0.108, rad + 0.107):
                 for dx in (-0.262, 0.276):
@@ -231,13 +377,25 @@ def formula(d):
                     )
             pipe(
                 "Braço",
-                [(x0 + 0.128, s * 0.271, 0.432 if index == 0 else 0.712), (x0, s * 0.808, rad - 0.068)],
+                [
+                    (x0 + 0.128, s * 0.271, 0.432 if index == 0 else 0.712),
+                    (x0, s * 0.808, rad - 0.068),
+                ],
                 0.022,
                 chrome,
                 8,
             )
             drum("Cubo", (x0, s * 0.562, rad), 0.061, 0.541, carbon, (0, 1, 0), 24)
-            drum("Junta", (x0, s * 0.663, rad), 0.086, 0.099, bronze, (0, 1, 0), 24, 0.012)
+            drum(
+                "Junta",
+                (x0, s * 0.663, rad),
+                0.086,
+                0.099,
+                bronze,
+                (0, 1, 0),
+                24,
+                0.012,
+            )
     # Front wing uses the span and swept tips of group 003.
     span = max(p[0] for p in d[3][0]) * 256 * scale * 0.789
     for s in (-1, 1):
@@ -250,7 +408,13 @@ def formula(d):
                 (x + 0.168, s * 0.352, h + 0.052),
                 (x + 0.15, 0, h + 0.042),
             ]
-            prism("TMD_003 | asa", outline, (0, 0, -0.031), carbon if i == 0 else white, 0.009)
+            prism(
+                "TMD_003 | asa",
+                outline,
+                (0, 0, -0.031),
+                carbon if i == 0 else white,
+                0.009,
+            )
         prism(
             "Deriva",
             [
@@ -264,13 +428,35 @@ def formula(d):
             paint,
             0.008,
         )
-        box("Luz", (nose + 0.041, s * 0.751, 0.176), (0.048, 0.294, 0.072), carbon, 0.019)
-        box("LED", (nose + 0.014, s * 0.751, 0.184), (0.013, 0.258, 0.029), clear, 0.005)
+        box(
+            "Luz",
+            (nose + 0.041, s * 0.751, 0.176),
+            (0.048, 0.294, 0.072),
+            carbon,
+            0.019,
+        )
+        box(
+            "LED", (nose + 0.014, s * 0.751, 0.184), (0.013, 0.258, 0.029), clear, 0.005
+        )
+        for xx, zz in [(0.079, 0.134), (0.366, 0.279), (0.396, 0.128)]:
+            drum(
+                "Dzus",
+                (nose + xx, s * (span + 0.027), zz),
+                0.009,
+                0.005,
+                chrome,
+                (0, s, 0),
+                10,
+            )
         # Rear wing rises with the two tail rails.
         x = tail - 0.14
         pipe(
             "Suporte",
-            [(x - 0.34, s * 0.181, 1.144), (x - 0.134, s * 0.188, 1.475), (x, s * 0.193, 1.607)],
+            [
+                (x - 0.34, s * 0.181, 1.144),
+                (x - 0.134, s * 0.188, 1.475),
+                (x, s * 0.193, 1.607),
+            ],
             0.041,
             carbon,
             8,
@@ -287,12 +473,54 @@ def formula(d):
             paint,
             0.012,
         )
+        for xx, zz in [
+            (-0.235, 1.498),
+            (-0.204, 1.704),
+            (0.182, 1.754),
+            (0.181, 1.497),
+        ]:
+            drum(
+                "Parafuso da asa",
+                (x + xx, s * 0.931, zz),
+                0.012,
+                0.008,
+                chrome,
+                (0, s, 0),
+                10,
+            )
         g.text_mesh(
-            "Numero", "08", (x - 0.016, s * 0.934, 1.615), (-s, 0, 0), (0, 0, 1), 0.217, white, 0.113
+            "Numero",
+            "08",
+            (x - 0.016, s * 0.934, 1.615),
+            (-s, 0, 0),
+            (0, 0, 1),
+            0.217,
+            white,
+            0.113,
         )
-        box("Freio", (tail + 0.005, s * 0.164, 1.425), (0.029, 0.279, 0.042), ruby, 0.009)
-    box("Asa traseira", (tail - 0.16, 0, 1.609), (0.336, 1.843, 0.052), carbon, 0.023, (0, -0.15, 0))
-    box("Flap", (tail + 0.002, 0, 1.717), (0.14, 1.805, 0.042), white, 0.017, (0, -0.326, 0))
+        box(
+            "Freio",
+            (tail + 0.005, s * 0.164, 1.425),
+            (0.029, 0.279, 0.042),
+            ruby,
+            0.009,
+        )
+    box(
+        "Asa traseira",
+        (tail - 0.16, 0, 1.609),
+        (0.336, 1.843, 0.052),
+        carbon,
+        0.023,
+        (0, -0.15, 0),
+    )
+    box(
+        "Flap",
+        (tail + 0.002, 0, 1.717),
+        (0.14, 1.805, 0.042),
+        white,
+        0.017,
+        (0, -0.326, 0),
+    )
     for y in series(-0.405, 0.405, 7):
         prism(
             "Extrator",
@@ -316,7 +544,11 @@ def wedge(d):
 
     def part(idx):
         return [
-            (-round(z * 256) * k, abs(round(x * 256) - 0.5) * k, round(y * 256) * k + 0.363)
+            (
+                -round(z * 256) * k,
+                abs(round(x * 256) - 0.5) * k,
+                round(y * 256) * k + 0.363,
+            )
             for x, y, z in d[idx][0]
         ]
 
@@ -324,7 +556,10 @@ def wedge(d):
     nose, tail = f[15][0], b[3][0]
 
     def landmarks(front, rear, index):
-        return sorted([(f[i][0], f[i][index]) for i in front] + [(b[i][0], b[i][index]) for i in rear])
+        return sorted(
+            [(f[i][0], f[i][index]) for i in front]
+            + [(b[i][0], b[i][index]) for i in rear]
+        )
 
     widths = landmarks([15, 0, 2, 5, 6, 20, 23], [15, 16, 4, 1, 0, 3], 1)
     waist = landmarks([15, 12, 8, 7, 4, 17], [9, 12, 11, 3], 2)
@@ -372,12 +607,85 @@ def wedge(d):
         xs.extend([center + (r + 0.038) * cos(t) for t in series(0, pi, 50)])
         xs.extend([center + s * (r + 0.066) for s in [-1, 1]])
     xs = sorted({round(x, 6) for x in xs})
-    grid("TMD_000_003 | deck", [[upper(x, q) for q in series(-0.917, 0.917, 46)] for x in xs], paint, True)
+
+    def cabin_floor(x, q):
+        x, y, z = upper(x, q)
+        cut = max(
+            0, min(1, (x + 0.72) / 0.167, (1.68 - x) / 0.22, (0.716 - abs(y)) / 0.096)
+        )
+        return (x, y, z - cut * 0.234)
+
+    deck = grid(
+        "TMD_000_003 | deck",
+        [[cabin_floor(x, q) for q in series(-0.917, 0.917, 46)] for x in xs],
+        paint,
+        True,
+    )
+    deck.data.materials.append(black)
+    for face in deck.data.polygons:
+        x, y, z = face.center
+        if -0.785 < x < 1.739 and abs(y) < 0.741:
+            face.material_index = 1
+    trim = g.material("Leather", (0.047, 0.035, 0.028), 0.03, 0.47)
+    for s in [-1, 1]:
+        box(
+            "Concha",
+            (0.44, 0.345 * s, 0.839),
+            (0.14, 0.428, 0.354),
+            trim,
+            0.062,
+            (0, -0.21, 0),
+            5,
+        )
+        box(
+            "Encosto",
+            (0.491, 0.345 * s, 1.035),
+            (0.13, 0.258, 0.121),
+            trim,
+            0.048,
+            (0, -0.21, 0),
+            5,
+        )
+        box("Assento", (0.165, 0.345 * s, 0.674), (0.467, 0.438, 0.134), trim, 0.058)
+        for j in range(4):
+            pipe(
+                "Pesponto",
+                [
+                    (0.325, 0.345 * s + 0.056 * (j - 1.5), 0.753),
+                    (0.388, 0.345 * s + 0.056 * (j - 1.5), 0.956),
+                ],
+                0.004,
+                black,
+            )
+    box("Painel", (-0.475, 0, 0.813), (0.36, 1.314, 0.162), carbon, 0.053)
+    box("Mostradores", (-0.352, -0.343, 0.887), (0.21, 0.415, 0.107), black, 0.043)
+    turned(
+        "Volante",
+        (-0.231, -0.345, 0.862),
+        [(0.013 * cos(a), 0.137 + 0.013 * sin(a)) for a in series(0, 2 * pi, 8)],
+        black,
+        (1, 0, 0.46),
+        32,
+    )
+    drum("Centro", (-0.221, -0.345, 0.862), 0.054, 0.064, carbon, (1, 0, 0.46), 24)
+    pipe(
+        "Raio",
+        [(-0.222, -0.48, 0.862), (-0.217, -0.345, 0.862), (-0.222, -0.211, 0.862)],
+        0.017,
+        chrome,
+    )
+    pipe("Raio", [(-0.222, -0.345, 0.862), (-0.17, -0.345, 0.74)], 0.017, chrome)
+    box("Espelho central", (-0.136, 0, 1.113), (0.051, 0.24, 0.061), carbon, 0.019)
+
     for s in [-1, 1]:
         lines = []
         for x in xs:
             h = height(x)
-            line = [upper(x, s * 0.917), upper(x, s * 0.963, -0.006), upper(x, s * 0.989, -0.024)]
+            line = [
+                upper(x, s * 0.917),
+                upper(x, s * 0.963, -0.006),
+                upper(x, s * 0.989, -0.024),
+            ]
             line.extend([side(x, s, z) for z in series(h - 0.062, foot(x), 14)])
             low = line[-1]
             line.append((x, low[1] - s * 0.07, low[2] + 0.006))
@@ -387,7 +695,12 @@ def wedge(d):
             arch = [(center - r - 0.066, foot(center - r - 0.066), -1, 0)]
             arch.extend(
                 [
-                    (center + (r + 0.038) * cos(t), r + (r + 0.038) * sin(t), cos(t), sin(t))
+                    (
+                        center + (r + 0.038) * cos(t),
+                        r + (r + 0.038) * sin(t),
+                        cos(t),
+                        sin(t),
+                    )
                     for t in series(pi, 0, 58)
                 ]
             )
@@ -397,18 +710,31 @@ def wedge(d):
                 [
                     [
                         side(x + dx * j, s, z + dz * j, delta)
-                        for j, delta in [(0, 0.001), (0.011, 0.01), (0.022, 0.009), (0.038, -0.001)]
+                        for j, delta in [
+                            (0, 0.001),
+                            (0.011, 0.01),
+                            (0.022, 0.009),
+                            (0.038, -0.001),
+                        ]
                     ]
                     for x, z, dx, dz in arch
                 ],
                 paint,
                 s < 0,
             )
-            pipe("Rebordo", [side(x, s, z, 0.002) for x, z, dx, dz in arch], 0.006, carbon)
+            pipe(
+                "Rebordo",
+                [side(x, s, z, 0.002) for x, z, dx, dz in arch],
+                0.006,
+                carbon,
+            )
             grid(
                 "Caixa da roda",
                 [
-                    [(x, s * y, z + 0.005) for y in [0.497, abs(side(x, s, z)[1]) - 0.029]]
+                    [
+                        (x, s * y, z + 0.005)
+                        for y in [0.497, abs(side(x, s, z)[1]) - 0.029]
+                    ]
                     for x, z, dx, dz in arch
                 ],
                 black,
@@ -444,12 +770,21 @@ def wedge(d):
         ]
         pipe("Porta", skin(path, 0.004), 0.0042, black)
         box("Maçaneta", (0.34, s * 0.959, 0.723), (0.149, 0.031, 0.031), chrome, 0.009)
-        wedge = [(0.638, 0.691), (1.153, 0.711), (0.988, 0.507), (0.765, 0.288), (0.562, 0.283)]
+        wedge = [
+            (0.638, 0.691),
+            (1.153, 0.711),
+            (0.988, 0.507),
+            (0.765, 0.288),
+            (0.562, 0.283),
+        ]
         border = skin(wedge + wedge[:1], 0.024)
         pipe("Recorte", border, 0.012, carbon, 8, True)
         for j in range(6):
             z = 0.31 + j * 0.066
-            line = [side(x, s, z, 0.022) for x in series(0.575 + 0.011 * j, 0.79 + 0.058 * j, 12)]
+            line = [
+                side(x, s, z, 0.022)
+                for x in series(0.575 + 0.011 * j, 0.79 + 0.058 * j, 12)
+            ]
             pipe("Tomada de ar", line, 0.026, black, 8)
             pipe("Aleta", [(x, y, z + 0.027) for x, y, z in line], 0.012, carbon)
         box(
@@ -461,8 +796,21 @@ def wedge(d):
             (0, 0, s * 0.247),
             6,
         )
-        box("Lente", (-0.507, s * 1.079, 0.93), (0.016, 0.179, 0.075), glass, 0.007, (0, 0, s * 0.247))
-        pipe("Haste", [(-0.576, s * 0.785, 0.865), (-0.598, s * 0.972, 0.921)], 0.023, carbon, 8)
+        box(
+            "Lente",
+            (-0.507, s * 1.079, 0.93),
+            (0.016, 0.179, 0.075),
+            glass,
+            0.007,
+            (0, 0, s * 0.247),
+        )
+        pipe(
+            "Haste",
+            [(-0.576, s * 0.785, 0.865), (-0.598, s * 0.972, 0.921)],
+            0.023,
+            carbon,
+            8,
+        )
 
         # Recessed headlamp covers follow the slope of the original nose.
         def lamp(x, q, h, s=s):
@@ -470,7 +818,10 @@ def wedge(d):
 
         light_x = series(nose + 0.126, nose + 0.395, 10)
         grid(
-            "Farol", [[lamp(x, q, 0.009) for q in series(0.418, 0.885, 12)] for x in light_x], glass, s > 0
+            "Farol",
+            [[lamp(x, q, 0.009) for q in series(0.418, 0.885, 12)] for x in light_x],
+            glass,
+            s > 0,
         )
         pipe(
             "Acabamento",
@@ -483,14 +834,44 @@ def wedge(d):
             8,
             True,
         )
-        for j in [0, 1]:
-            pipe(
-                "Projetor",
-                [lamp(light_x[2 + j * 3], q, 0.021) for q in series(0.465, 0.842, 14)],
-                0.012,
+        for q0 in [0.451, 0.666]:
+            grid(
+                "Projetor selado",
+                [
+                    [lamp(x, q, 0.018) for q in series(q0, q0 + 0.187, 8)]
+                    for x in light_x[1:9]
+                ],
                 clear,
-                8,
+                s > 0,
             )
+            for q in series(q0, q0 + 0.187, 5):
+                pipe(
+                    "Prisma", [lamp(x, q, 0.022) for x in light_x[1:9]], 0.0026, chrome
+                )
+            for x in [light_x[1], light_x[8]]:
+                pipe(
+                    "Lábio",
+                    [lamp(x, q, 0.021) for q in series(q0, q0 + 0.187, 9)],
+                    0.006,
+                    chrome,
+                )
+        box(
+            "Farol inferior",
+            (nose - 0.024, s * 0.512, 0.302),
+            (0.022, 0.123, 0.071),
+            hot,
+            0.009,
+        )
+        for j in range(4):
+            x = nose + 0.912 + j * 0.071
+            pipe(
+                "Extrator lateral",
+                [upper(x, q * s, 0.014) for q in series(0.748, 0.911, 9)],
+                0.014,
+                carbon,
+                7,
+            )
+
         pipe(
             "Borda do capo",
             [upper(x, s * 0.586, 0.003) for x in series(nose + 0.411, -0.785, 38)],
@@ -512,17 +893,30 @@ def wedge(d):
 
     def windshield(t, q, back):
         x, y, z = cab(t, int(back), 1)
-        return (x + (0.105 if back else -0.153) * (1 - q * q), y * q, z + (0.045 + 0.02 * t) * (1 - q * q))
+        return (
+            x + (0.105 if back else -0.153) * (1 - q * q),
+            y * q,
+            z + (0.045 + 0.02 * t) * (1 - q * q),
+        )
 
     for back in (False, True):
         grid(
             "Vidro",
-            [[windshield(t, q, back) for q in series(-1, 1, 32)] for t in series(0, 1, 16)],
+            [
+                [windshield(t, q, back) for q in series(-1, 1, 32)]
+                for t in series(0, 1, 16)
+            ],
             glass,
             not back,
         )
         for t in [0.06, 1]:
-            pipe("Guarnição", [windshield(t, q, back) for q in series(-1, 1, 32)], 0.016, carbon, 8)
+            pipe(
+                "Guarnição",
+                [windshield(t, q, back) for q in series(-1, 1, 32)],
+                0.016,
+                carbon,
+                8,
+            )
         if not back:
             for start in [-0.84, -0.05]:
                 pipe(
@@ -543,7 +937,9 @@ def wedge(d):
             [
                 tuple(
                     a + (b - a) * u + (0.019 * sin(pi * u) if j == 2 else 0)
-                    for j, (a, b) in enumerate(zip(windshield(1, q, False), windshield(1, q, True)))
+                    for j, (a, b) in enumerate(
+                        zip(windshield(1, q, False), windshield(1, q, True))
+                    )
                 )
                 for q in series(-1, 1, 32)
             ]
@@ -568,17 +964,31 @@ def wedge(d):
                 10,
             )
         for t in [0.085, 1]:
-            pipe("Moldura", [cab(t, u, s) for u in series(0, 1, 38)], 0.019, paint if t == 1 else carbon, 8)
+            pipe(
+                "Moldura",
+                [cab(t, u, s) for u in series(0, 1, 38)],
+                0.019,
+                paint if t == 1 else carbon,
+                8,
+            )
         # Quarter panel sail from group 003 vertices 10, 12 and 11.
         lines = []
         for t in series(0, 1, 16):
             x, y, z = cab(t, 1, s)
             u, v, h = b[11]
-            lines.append([(x, y, z), (u - (1 - t) * 0.324, s * v, h + 0.011 * (t - 0.48))])
+            lines.append(
+                [(x, y, z), (u - (1 - t) * 0.324, s * v, h + 0.011 * (t - 0.48))]
+            )
         grid("Vela", lines, paint, s > 0)
         for i in range(3):
             x = tail - 0.61 + i * 0.079
-            pipe("Veneziana", [upper(x, q, 0.014) for q in series(-0.54, 0.54, 16)], 0.023, carbon, 8)
+            pipe(
+                "Veneziana",
+                [upper(x, q, 0.014) for q in series(-0.54, 0.54, 16)],
+                0.023,
+                carbon,
+                8,
+            )
         box(
             "Pé do aerofólio",
             (tail - 0.109, s * 0.516, 0.962),
@@ -587,9 +997,21 @@ def wedge(d):
             0.013,
             (0, 0.18, 0),
         )
-        box("Lanterna", (tail - 0.002, s * 0.562, 0.648), (0.084, 0.472, 0.131), carbon, 0.035)
+        box(
+            "Lanterna",
+            (tail - 0.002, s * 0.562, 0.648),
+            (0.084, 0.472, 0.131),
+            carbon,
+            0.035,
+        )
         for j in range(2):
-            box("Lente", (tail + 0.042, s * 0.562, 0.623 + 0.047 * j), (0.028, 0.407, 0.027), ruby, 0.009)
+            box(
+                "Lente",
+                (tail + 0.042, s * 0.562, 0.623 + 0.047 * j),
+                (0.028, 0.407, 0.027),
+                ruby,
+                0.009,
+            )
         for j in range(2):
             p = (tail - 0.071, s * (0.601 + j * 0.125), 0.222)
             turned(
@@ -601,12 +1023,26 @@ def wedge(d):
                 36,
             )
             drum("Tubo", p, 0.052, 0.139, black, (1, 0, 0), 32)
-    box("Asa traseira", (tail - 0.061, 0, 1.054), (0.183, 1.764, 0.052), paint, 0.024, (0, -0.137, 0))
+    box(
+        "Asa traseira",
+        (tail - 0.061, 0, 1.054),
+        (0.183, 1.764, 0.052),
+        paint,
+        0.024,
+        (0, -0.137, 0),
+    )
     for x, s in [(nose, -1), (tail, 1)]:
         line = []
         for q in series(-0.975, 0.975, 44):
             u, y, z = upper(x, q, -0.004)
-            line.append([(u, y, z), (u + s * 0.013, y, z - 0.033), (u + s * 0.01, y, 0.305), (u, y, 0.237)])
+            line.append(
+                [
+                    (u, y, z),
+                    (u + s * 0.013, y, z - 0.033),
+                    (u + s * 0.01, y, 0.305),
+                    (u, y, 0.237),
+                ]
+            )
         grid("Saia", line, paint, s < 0)
     box("Frente", (nose + 0.093, 0, 0.348), (0.232, 1.356, 0.236), paint, 0.06)
     box("Entrada", (nose - 0.031, 0, 0.315), (0.056, 1.106, 0.153), carbon, 0.026)
@@ -630,10 +1066,25 @@ def wedge(d):
     box("Traseira", (tail - 0.089, 0, 0.514), (0.191, 1.633, 0.507), paint, 0.061)
     box("Difusor", (tail - 0.129, 0, 0.219), (0.267, 1.69, 0.145), carbon, 0.037)
     box("Placa", (tail + 0.023, 0, 0.554), (0.034, 0.412, 0.152), black, 0.012)
-    g.text_mesh("Insignia", "VERTIGO", (tail + 0.044, 0, 0.554), (0, 1, 0), (0, 0, 1), 0.067, white, 0.13)
+    g.text_mesh(
+        "Insignia",
+        "VERTIGO",
+        (tail + 0.044, 0, 0.554),
+        (0, 1, 0),
+        (0, 0, 1),
+        0.067,
+        white,
+        0.13,
+    )
     for j in range(5):
         x = nose + 0.58 + 0.071 * j
-        pipe("Respiro", [upper(x, q, 0.003) for q in series(-0.301, 0.301, 25)], 0.023, carbon, 8)
+        pipe(
+            "Respiro",
+            [upper(x, q, 0.003) for q in series(-0.301, 0.301, 25)],
+            0.023,
+            carbon,
+            8,
+        )
     return [0, 3]
 
 

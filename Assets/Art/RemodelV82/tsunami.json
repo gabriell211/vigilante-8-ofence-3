@@ -11,21 +11,53 @@
   "sourceSha256": "8c4ed397f0985316377cd2bc4fc6281ad39c982c2729188ac8a79e5cc63a0c81",
   "dimensions": [
     4.23027,
-    2.44388,
+    2.44034,
     1.81031
   ],
-  "triangles": 51788,
+  "triangles": 55492,
   "materials": [
     {
       "name": "tsunami_pearl",
       "color": [
-        0.674,
-        0.014,
+        0.576,
         0.011,
+        0.009,
         1.0
       ],
       "metallic": 0.49,
       "smoothness": 0.78,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Intake",
+      "color": [
+        0.004,
+        0.005,
+        0.008,
+        1.0
+      ],
+      "metallic": 0.06,
+      "smoothness": 0.46,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Alcantara",
+      "color": [
+        0.036,
+        0.031,
+        0.028,
+        1.0
+      ],
+      "metallic": 0.06,
+      "smoothness": 0.37,
       "emission": [
         0.0,
         0.0,
@@ -49,15 +81,47 @@
       ]
     },
     {
-      "name": "Smoked",
+      "name": "Marker",
       "color": [
-        0.009,
-        0.026,
-        0.044,
+        0.99,
+        0.179,
+        0.008,
         1.0
       ],
-      "metallic": 0.39,
-      "smoothness": 0.886,
+      "metallic": 0.32,
+      "smoothness": 0.79,
+      "emission": [
+        0.84,
+        0.11,
+        0.003
+      ]
+    },
+    {
+      "name": "Nickel",
+      "color": [
+        0.46,
+        0.5,
+        0.54,
+        1.0
+      ],
+      "metallic": 0.91,
+      "smoothness": 0.82,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Smoked",
+      "color": [
+        0.016,
+        0.024,
+        0.034,
+        0.43
+      ],
+      "metallic": 0.12,
+      "smoothness": 0.861,
       "emission": [
         0.0,
         0.0,
@@ -97,38 +161,6 @@
       ]
     },
     {
-      "name": "Intake",
-      "color": [
-        0.004,
-        0.005,
-        0.008,
-        1.0
-      ],
-      "metallic": 0.06,
-      "smoothness": 0.46,
-      "emission": [
-        0.0,
-        0.0,
-        0.0
-      ]
-    },
-    {
-      "name": "Nickel",
-      "color": [
-        0.46,
-        0.5,
-        0.54,
-        1.0
-      ],
-      "metallic": 0.91,
-      "smoothness": 0.82,
-      "emission": [
-        0.0,
-        0.0,
-        0.0
-      ]
-    },
-    {
       "name": "Headlight",
       "color": [
         0.724,
@@ -139,9 +171,9 @@
       "metallic": 0.286,
       "smoothness": 0.856,
       "emission": [
-        1.74,
-        1.8,
-        1.896
+        8.1,
+        5.27,
+        2.93
       ]
     },
     {
@@ -255,6 +287,22 @@
         0.0,
         0.0
       ]
+    },
+    {
+      "name": "Burnished copper",
+      "color": [
+        0.565,
+        0.172,
+        0.039,
+        1.0
+      ],
+      "metallic": 0.82,
+      "smoothness": 0.735,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
     }
   ],
   "roll": [
@@ -263,5 +311,5 @@
     "Wheel_FR",
     "Wheel_RR"
   ],
-  "fbxSha256": "39a6bd3c442edc6677eb7924e7e5a7f14a202b56a1079de971550a5692c2f9af"
+  "fbxSha256": "ded3503d8f2a4dc7ea1bcf576809f81bc804c6350654e975b75f9d8c6246635f"
 }

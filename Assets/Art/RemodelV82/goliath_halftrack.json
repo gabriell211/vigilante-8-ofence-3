@@ -11,14 +11,14 @@
     3.1059,
     2.33914
   ],
-  "triangles": 92222,
+  "triangles": 107718,
   "materials": [
     {
       "name": "goliath_halftrack_Enamel",
       "color": [
-        0.157,
-        0.191,
-        0.094,
+        0.22,
+        0.209,
+        0.098,
         1.0
       ],
       "metallic": 0.25,
@@ -32,13 +32,13 @@
     {
       "name": "goliath_halftrack_Canopy",
       "color": [
-        0.012,
-        0.043,
-        0.064,
-        1.0
+        0.016,
+        0.024,
+        0.034,
+        0.66
       ],
-      "metallic": 0.57,
-      "smoothness": 0.895,
+      "metallic": 0.12,
+      "smoothness": 0.861,
       "emission": [
         0.0,
         0.0,
@@ -64,9 +64,9 @@
     {
       "name": "goliath_halftrack_Livery",
       "color": [
-        0.428,
-        0.384,
-        0.217,
+        0.354,
+        0.321,
+        0.171,
         1.0
       ],
       "metallic": 0.23,
@@ -78,15 +78,15 @@
       ]
     },
     {
-      "name": "goliath_halftrack_Rubber",
+      "name": "goliath_halftrack_Leather",
       "color": [
-        0.008,
-        0.01,
-        0.012,
+        0.021,
+        0.018,
+        0.016,
         1.0
       ],
-      "metallic": 0.03,
-      "smoothness": 0.438,
+      "metallic": 0.016,
+      "smoothness": 0.507,
       "emission": [
         0.0,
         0.0,
@@ -110,6 +110,22 @@
       ]
     },
     {
+      "name": "goliath_halftrack_Rubber",
+      "color": [
+        0.008,
+        0.01,
+        0.012,
+        1.0
+      ],
+      "metallic": 0.03,
+      "smoothness": 0.438,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
       "name": "goliath_halftrack_Amber",
       "color": [
         0.867,
@@ -126,6 +142,38 @@
       ]
     },
     {
+      "name": "goliath_halftrack_Chrome",
+      "color": [
+        0.702,
+        0.721,
+        0.746,
+        1.0
+      ],
+      "metallic": 0.934,
+      "smoothness": 0.846,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "goliath_halftrack_Reflector",
+      "color": [
+        0.72,
+        0.48,
+        0.21,
+        1.0
+      ],
+      "metallic": 0.67,
+      "smoothness": 0.82,
+      "emission": [
+        2.4,
+        1.2,
+        0.31
+      ]
+    },
+    {
       "name": "goliath_halftrack_Headlamp",
       "color": [
         0.853,
@@ -136,9 +184,25 @@
       "metallic": 0.38,
       "smoothness": 0.844,
       "emission": [
-        1.7,
-        1.35,
-        0.94
+        8.65,
+        5.04,
+        1.98
+      ]
+    },
+    {
+      "name": "goliath_halftrack_Halogen",
+      "color": [
+        0.998,
+        0.929,
+        0.845,
+        1.0
+      ],
+      "metallic": 0.19,
+      "smoothness": 0.84,
+      "emission": [
+        15.3,
+        11.2,
+        5.8
       ]
     },
     {
@@ -242,5 +306,5 @@
     "Wheel_FL",
     "Wheel_FR"
   ],
-  "fbxSha256": "cdace5cf3345019c9c0bf984feb3c1d700a54afe01a1be7f42a3f21ed67a575b"
+  "fbxSha256": "da208b14dc529b8f4b876965d9b8df07973dccb5c7d0908cd3aba706e08187f4"
 }

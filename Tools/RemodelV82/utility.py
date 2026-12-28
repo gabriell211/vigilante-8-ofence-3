@@ -5,6 +5,7 @@ system until welded. Axles and trim below are authored in metres for each hull.
 """
 
 from math import cos, pi, sin
+from random import Random
 from types import SimpleNamespace
 
 import geometry as g  # isort: split
@@ -15,12 +16,12 @@ from mathutils import Vector
 
 # TMD sections, uniform scale, origin above pavement, enamel and accent.
 _SPECS = {
-    "blue_burro_bus": ((6, 8), 7.1, 0.62, (0.025, 0.135, 0.43), (0.77, 0.72, 0.57)),
-    "grubb_dual_loader": ((2, 8), 3.5, 0.65, (0.049, 0.248, 0.125), (0.85, 0.47, 0.055)),
-    "livingston_truck": ((0, 7), 3.5, 0.83, (0.39, 0.023, 0.017), (0.78, 0.45, 0.133)),
-    "samson_tow_truck": ((3, 10), 3.45, 0.58, (0.72, 0.135, 0.022), (0.855, 0.664, 0.224)),
-    "wapiti_4wd": ((2, 6), 3.4, 0.53, (0.068, 0.172, 0.165), (0.55, 0.34, 0.118)),
-    "xanadu_rv": ((0, 7), 6.3, 0.56, (0.735, 0.655, 0.503), (0.451, 0.094, 0.029)),
+    "blue_burro_bus": ((6, 8), 7.1, 0.62, (0.015, 0.103, 0.318), (0.818, 0.818, 0.743)),
+    "grubb_dual_loader": ((2, 8), 3.5, 0.65, (0.042, 0.163, 0.055), (0.894, 0.476, 0.021)),
+    "livingston_truck": ((0, 7), 3.5, 0.83, (0.297, 0.011, 0.009), (0.69, 0.612, 0.485)),
+    "samson_tow_truck": ((3, 10), 3.45, 0.58, (0.748, 0.117, 0.006), (0.947, 0.53, 0.026)),
+    "wapiti_4wd": ((2, 6), 3.4, 0.53, (0.068, 0.087, 0.035), (0.284, 0.113, 0.034)),
+    "xanadu_rv": ((0, 7), 6.3, 0.56, (0.673, 0.543, 0.369), (0.629, 0.139, 0.024)),
 }
 _SIDES = (-1, 1)
 _UP = (0, 0, 1)
@@ -40,9 +41,13 @@ def _finish(key):
         iron=m("graphite", (0.038, 0.043, 0.046), 0.62, 0.38),
         alloy=m("machined aluminum", (0.45, 0.455, 0.44), 0.84, 0.245),
         chrome=m("chrome", (0.65, 0.69, 0.71), 0.945, 0.148),
-        lamp=m("quartz headlight", (0.76, 0.75, 0.59), 0.30, 0.185, 0.8, (1.25, 0.91, 0.60)),
+        lamp=m("quartz headlight", (0.76, 0.75, 0.59), 0.30, 0.185, 0.8, (8.7, 5.66, 2.9)),
         brake=m("tail lens", (0.469, 0.005, 0.003), 0.26, 0.19, 0.84, (0.18, 0.002, 0.001)),
-        amber=m("indicator", (0.925, 0.217, 0.007), 0.13, 0.17, 0.76, (0.54, 0.102, 0.002)),
+        amber=m("indicator", (0.925, 0.217, 0.007), 0.13, 0.17, 0.76, (2.22, 0.412, 0.009)),
+        filament=m("halogen core", (0.92, 0.71, 0.44), 0.23, 0.12, 0.4, (16.1, 12.7, 7.3)),
+        reflector=m("fluted reflector", (0.51, 0.479, 0.341), 0.79, 0.143, 0.5, (0.9, 0.626, 0.32)),
+        beacon=m("rotary lens", (0.841, 0.151, 0.012), 0.21, 0.17, 0.48, (6.12, 1.07, 0.019)),
+        oxide=m("edge oxide", (0.122, 0.056, 0.021), 0.19, 0.65),
         white=m("ivory", (0.79, 0.76, 0.664), 0.15, 0.27, 0.39),
     )
 
@@ -129,12 +134,15 @@ def _window(p, corners, normal, rail=False):
     middle = sum(points, Vector()) / len(points)
     n = Vector(normal)
     # Deep side returns keep flat glass seated on the original tapered hull.
-    _panel(points, n, 0.112, p.rubber, "Window seal", 0.013)
+    _panel(points, n, 0.112, p.rubber, "Window recess", 0.013)
+    g.pipe("EPDM seal", [v.lerp(middle, 0.033) + n * 0.004 for v in points], 0.013, p.rubber, 8, True)
     rim = [v.lerp(middle, 0.058) + n * 0.009 for v in points]
-    _panel(rim, n, 0.016, p.glass, "Tinted glass", 0.006)
+    _panel(rim, n, 0.005, p.glass, "Tinted glass", 0.006)
     g.pipe("Bright reveal", points, 0.010, p.alloy, 8, True)
     if rail:
-        g.pipe("Slider rail", [rim[0].lerp(rim[-1], 0.57), rim[1].lerp(rim[2], 0.57)], 0.013, p.alloy, 8)
+        g.pipe(
+            "Slider rail", [rim[0].lerp(rim[-1], 0.57), rim[1].lerp(rim[2], 0.57)], 0.013, p.alloy, 8
+        )
 
 
 def _side_window(p, s, x1, x2, z1, z2, y1, y2=None, offset=0, rail=False):
@@ -165,7 +173,9 @@ def _screen(p, x1, x2, z1, z2, w1, w2, back=False, split=True, wrap=0.0):
         wrap = 0
 
     if split:
-        g.pipe("Windscreen divider", [(x1 + n * 0.018, 0, z1), (x2 + n * 0.018, 0, z2)], 0.021, p.alloy, 8)
+        g.pipe(
+            "Windscreen divider", [(x1 + n * 0.018, 0, z1), (x2 + n * 0.018, 0, z2)], 0.021, p.alloy, 8
+        )
     if back:
         return
     for s in _SIDES:
@@ -193,20 +203,147 @@ def _mirror(p, s, x, y, z, size=0.85):
             8,
         )
     g.box("Mirror shell", a, (0.104, w, h), p.iron, 0.042)
+    g.box("Mirror retaining rim", (x + 0.049, a[1], z), (0.026, w + 0.003, h + 0.003), p.alloy, 0.012)
+    g.box("Mirror cap", (x - 0.024, a[1], z), (0.023, w * 0.885, h * 0.871), p.chrome, 0.011)
+    for dz in (-h * 0.235, h * 0.235):
+        g.drum(
+            "Hinge bolt", (x + 0.021, a[1] + s * w * 0.5, z + dz), 0.012, 0.016, p.alloy, (0, s, 0), 8
+        )
     g.box("Mirror glass", (x + 0.076, a[1], z), (0.017, w - 0.021, h - 0.022), p.chrome, 0.008)
+
+
+def _rivets(material, start, end, divisions, radius=0.009, axis=(0, 1, 0)):
+    """Batch pressings into one mesh. The heads sit just proud of the sheet."""
+    n = Vector(axis).normalized()
+    a = n.orthogonal().normalized()
+    b = n.cross(a)
+    ring = [(a * cos(i * pi / 4) + b * sin(i * pi / 4)) * radius for i in range(8)]
+    points = []
+    faces = []
+    for f in g.series(0, 1, divisions):
+        o = Vector(start).lerp(Vector(end), f)
+        base = len(points)
+        points.extend(o + p - n * (radius * 0.26) for p in ring)
+        points.extend(o + p * 0.72 + n * (radius * 0.53) for p in ring)
+        for j in range(8):
+            k = (j + 1) % 8
+            faces.append((base + j, base + k, base + k + 8, base + j + 8))
+        faces.append(tuple(range(base + 8, base + 16)))
+    g.mesh("Rivet row", points, faces, material)
+
+
+def _edge_chips(material, side, y, start, end, seed, n=30):
+    """Tiny flakes on painted high-contact edges. No texture dependency in FBX."""
+    rng = Random(seed)
+    points = []
+    faces = []
+    a, b = Vector(start), Vector(end)
+    tangent = (b - a).normalized()
+    ortho = Vector((-tangent.y, tangent.x))
+    for j in range(n):
+        center = a.lerp(b, rng.uniform(0.02, 0.98)) + ortho * rng.uniform(-0.011, 0.011)
+        length = rng.uniform(0.006, 0.039)
+        height = rng.uniform(0.002, 0.009)
+        corners = [(-1, -0.2), (-0.41, -0.83), (0.35, -0.55), (0.96, 0.04), (0.2, 0.58), (-0.61, 0.41)]
+        base = len(points)
+        for u, v in corners:
+            pos = center + tangent * (length * u) + ortho * (height * v * rng.uniform(0.71, 1.32))
+            points.append((pos.x, y * side, pos.y))
+        faces.append(tuple(base + i for i in (range(6) if side < 0 else reversed(range(6)))))
+    g.mesh("Chipped enamel", points, faces, material)
 
 
 def _lamp(p, x, y, z, r, material=None, back=False):
     d = 1 if back else -1
     axis = (d, 0, 0)
-    g.drum("Lamp bucket", (x - d * 0.051, y, z), r, 0.203, p.chrome, axis, 28, 0.012)
-    g.drum("Lamp seal", (x + d * 0.052, y, z), r * 0.884, 0.011, p.rubber, axis, 28)
-    g.drum("Prismatic lens", (x + d * 0.063, y, z), r * 0.806, 0.024, material or p.lamp, axis, 28, 0.009)
+    origin = (x + d * 0.051, y, z)
+    if material and material != p.lamp:
+        g.drum("Lamp bucket", (x - d * 0.051, y, z), r, 0.203, p.chrome, axis, 28, 0.012)
+        g.drum("Lamp seal", (x + d * 0.052, y, z), r * 0.884, 0.011, p.rubber, axis, 28)
+        g.drum("Prismatic lens", (x + d * 0.063, y, z), r * 0.806, 0.024, material, axis, 28, 0.009)
+        return
+
+    def surface(name, profile, mat, n=36, smooth=True):
+        g.turned(name, origin, [(depth * r, size * r) for depth, size in profile], mat, axis, n, smooth)
+
+    # Separate chrome lip, black gasket, faceted parabolic reflector and fluted lens.
+    g.drum("Headlamp housing", (x - d * 0.047, y, z), r * 0.981, 0.185, p.iron, axis, 32, 0.017)
+    surface(
+        "Bezel",
+        [
+            (-0.168, 0.978),
+            (-0.069, 1.003),
+            (0.099, 1),
+            (0.159, 0.941),
+            (0.146, 0.878),
+            (0.082, 0.847),
+            (-0.091, 0.848),
+        ],
+        p.chrome,
+    )
+    surface(
+        "Seal",
+        [(0.021, 0.878), (0.124, 0.86), (0.123, 0.805), (0.079, 0.781), (-0.035, 0.794)],
+        p.rubber,
+    )
+    surface(
+        "Reflector",
+        [(0.071, 0.794), (0.087, 0.712), (0.021, 0.64), (0.084, 0.543), (0.052, 0.486), (0.076, 0.324)],
+        p.reflector,
+        32,
+        False,
+    )
+    surface(
+        "Lens", [(0.081, 0.706), (0.099, 0.641), (0.11, 0.545), (0.12, 0.373), (0.122, 0.293)], p.lamp
+    )
+    g.drum(
+        "Halogen capsule",
+        (x + d * (0.051 + r * 0.084), y, z),
+        r * 0.315,
+        0.098 * r,
+        p.filament,
+        axis,
+        24,
+        0.024 * r,
+    )
+    for t in (-0.58, -0.44, -0.291, -0.153, 0, 0.153, 0.291, 0.44, 0.58):
+        span = (0.695**2 - t * t) ** 0.5
+        row = []
+        for f in (-1, -0.58, 0, 0.58, 1):
+            depth = 0.132 - 0.067 * (t * t + (span * f) ** 2)
+            row.append((x + d * (0.051 + r * depth), y + t * r, z + f * span * r))
+        g.pipe("Fluting", row, 0.009 * r, p.reflector, 5)
+    for j in range(3):
+        theta = 2 * pi * j / 3 + 0.43
+        g.drum(
+            "Retainer screw",
+            (x + d * (0.051 + 0.154 * r), y + 0.919 * r * sin(theta), z + 0.919 * r * cos(theta)),
+            0.029 * r,
+            0.028 * r,
+            p.iron,
+            axis,
+            8,
+        )
 
 
 def _grille(p, x, z, width, height, count=8, vertical=False):
     g.box("Radiator surround", (x, 0, z), (0.104, width, height), p.chrome, 0.042)
     g.box("Recess", (x - 0.056, 0, z), (0.019, width - 0.079, height - 0.079), p.rubber, 0.009)
+    for s in _SIDES:
+        _rivets(
+            p.iron,
+            (x - 0.053, s * (width / 2 - 0.021), z - height / 2 + 0.055),
+            (x - 0.053, s * (width / 2 - 0.021), z + height / 2 - 0.055),
+            3,
+            0.009,
+            (-1, 0, 0),
+        )
+    if vertical:
+        for v in g.series(-0.437, 0.437, 15):
+            g.box("Crossmesh", (x - 0.066, 0, z + height * v), (0.008, width - 0.085, 0.011), p.iron)
+    else:
+        for v in g.series(-0.451, 0.451, 13):
+            g.box("Crossmesh", (x - 0.066, width * v, z), (0.008, 0.012, height - 0.08), p.iron)
     for j in range(count):
         q = (j + 0.5) / count - 0.5
         if vertical:
@@ -233,17 +370,23 @@ def _bumper(p, x, z, w, height=0.24, back=False):
     for s in _SIDES:
         g.box("End cap", (x, s * (w / 2 - 0.053), z), (0.224, 0.123, height + 0.011), p.iron, 0.034)
         for t in (0.17, 0.34):
-            g.drum("Fastener", (x + d * 0.116, s * w * t, z + 0.015), 0.017, 0.014, p.chrome, (d, 0, 0), 6)
+            g.drum(
+                "Fastener", (x + d * 0.116, s * w * t, z + 0.015), 0.017, 0.014, p.chrome, (d, 0, 0), 6
+            )
 
 
 def _handle(p, x, s, y, z):
     g.box("Escutcheon", (x, s * y, z), (0.174, 0.023, 0.052), p.iron, 0.011)
     g.box("Door handle", (x, s * (y + 0.021), z + 0.009), (0.172, 0.029, 0.027), p.chrome, 0.011)
+    g.drum("Key cylinder", (x + 0.047, s * y, z - 0.063), 0.023, 0.026, p.alloy, (0, s, 0), 16, 0.003)
+    g.box("Key slot", (x + 0.047, s * (y + 0.014), z - 0.063), (0.005, 0.005, 0.022), p.iron)
 
 
 def _beacon(p, x, y, z, r=0.1):
     g.drum("Beacon foot", (x, y, z), r * 1.16, 0.067, p.iron, _UP, 24, 0.012)
-    g.drum("Beacon", (x, y, z + r * 0.89), r, r * 1.34, p.amber, _UP, 24, 0.025)
+    g.drum("Beacon", (x, y, z + r * 0.89), r, r * 1.34, p.beacon, _UP, 24, 0.025)
+    for dz in (0.61, 0.82, 1.03, 1.24):
+        g.drum("Prismatic rib", (x, y, z + r * dz), 1.016 * r, 0.06 * r, p.amber, _UP, 24)
     g.drum("Beacon ring", (x, y, z + 0.049), r * 1.043, 0.018, p.alloy, _UP, 24)
 
 
@@ -261,21 +404,32 @@ def _bus(p):
     _screen(p, -4.772, -4.657, 1.60, 2.531, 0.966, 0.943, wrap=0.073)
     _screen(p, 4.768, 4.61, 1.59, 2.15, 0.674, 0.654, back=True, wrap=0.094)
     _bumper(p, -4.703, 0.457, 2.178)
+    g.box("Headlight apron", (-4.65, 0, 1.002), (0.109, 1.922, 0.452), p.paint, 0.052)
+    g.box("Front waist molding", (-4.702, 0, 1.525), (0.099, 1.932, 0.089), p.chrome, 0.026)
+    _rivets(p.alloy, (-4.762, -0.89, 1.509), (-4.762, 0.89, 1.509), 15, 0.013, (-1, 0, 0))
+    for y in (-0.693, -0.347, 0, 0.347, 0.693):
+        g.box("Route lamp socket", (-4.695, y, 2.727), (0.061, 0.156, 0.098), p.chrome, 0.02)
+        g.box("Clearance lens", (-4.729, y, 2.727), (0.037, 0.118, 0.072), p.amber, 0.015)
     _bumper(p, 4.638, 0.46, 2.08, back=True)
     _grille(p, -4.694, 0.931, 0.97, 0.395, 6)
     g.box("Engine bay", (4.658, 0, 0.93), (0.113, 1.191, 0.628), p.iron, 0.044)
     for z in g.series(0.703, 1.143, 8):
         g.box("Vent slat", (4.722, 0, z), (0.023, 1.127, 0.025), p.alloy, 0.01)
     g.box("Destination board", (-4.594, 0, 2.716), (0.192, 1.54, 0.258), p.rubber, 0.052)
-    g.text_mesh(
-        "Destination", "BLUE BURRO", (-4.692, 0, 2.714), (0, -1, 0), _UP, 0.163, p.accent, spacing=1.36
-    )
     g.box("Roof cap", (-0.475, 0, 3.009), (7.327, 1.708, 0.064), p.accent, 0.031)
     for z in (-0.73, -0.51, -0.29, 0, 0.29, 0.51, 0.73):
         g.pipe("Roof stiffener", [(-4.061, z, 3.044), (3.085, z, 3.044)], 0.013, p.alloy)
     for s in _SIDES:
         _mirror(p, s, -4.18, 1.24, 2.025)
-        _lamp(p, -4.688, s * 0.72, 1.035, 0.14)
+        _lamp(p, -4.715, s * 0.723, 1.014, 0.171)
+        _rivets(p.chrome, (-4.09, s * 1.268, 1.569), (4.114, s * 1.268, 1.569), 45, 0.011, (0, s, 0))
+        _rivets(p.chrome, (-4.09, s * 1.23, 1.166), (4.114, s * 1.23, 1.166), 45, 0.009, (0, s, 0))
+        _edge_chips(p.oxide, s, 1.251, (-4.134, 1.284), (4.159, 1.284), 158 + s)
+        for x in (-2.906, -1.769, -0.635, 0.549):
+            _rivets(p.alloy, (x, s * 1.15, 0.369), (x, s * 1.201, 0.987), 5, 0.013, (0, s, 0))
+        for i in range(8):
+            x = -3.363 + 0.839 * i
+            g.box("Coach pillar", (x, s * 1.251, 2.065), (0.051, 0.047, 0.904), p.alloy, 0.012)
         _lamp(p, -4.684, s * 0.72, 1.345, 0.078, p.amber)
         _lamp(p, 4.652, s * 0.686, 1.072, 0.125, p.brake, True)
         _lamp(p, 4.652, s * 0.686, 1.357, 0.092, p.amber, True)
@@ -343,24 +497,48 @@ def _loader(p):
     for s in _SIDES:
         g.pipe(
             "Fork assembly",
-            [(-4.205, s * 0.836, 1.391), (-4.219, s * 0.836, 0.856), (-4.667, s * 0.836, 0.873)],
+            [(-4.205, s * 0.836, 1.391), (-4.219, s * 0.836, 0.856), (-4.042, s * 0.836, 0.643)],
             0.068,
             p.accent,
             8,
         )
+    g.pipe(
+        "Loader lower crossbar", [(-4.219, -0.841, 0.827), (-4.219, 0.841, 0.827)], 0.052, p.iron, 12
+    )
+    for y in (-0.716, -0.157, 0.157, 0.716):
+        _marker(p, -3.781, y, 2.679, p.amber)
     g.box("Sump", (3.241, 0, 1.633), (1.182, 2.122, 1.174), p.iron, 0.112)
     g.box("Compactor lip", (3.79, 0, 1.201), (0.43, 2.438, 0.149), p.accent, 0.039)
     g.box("Top step", (-3.728, 0, 2.628), (0.114, 2.555, 0.088), p.accent, 0.024)
     for x in (-1.73, -1.209, -0.688, -0.167, 0.386):
         g.box("Hopper rib", (x, 0, 3.873 + 0.074 * (x - 0.42)), (0.137, 2.586, 0.098), p.paint, 0.024)
     for s in _SIDES:
+        g.box(
+            "Protected light carrier", (-4.178, s * 1.016, 1.014), (0.128, 0.341, 0.539), p.iron, 0.028
+        )
         _side_window(p, s, -3.58, -2.477, 1.813, 2.387, 1.131, 1.061, 0.235)
         g.box("Mirror pad", (-3.40, s * 1.273, 2.088), (0.117, 0.235, 0.598), p.iron, 0.048)
         g.box("Mirror", (-3.339, s * 1.273, 2.088), (0.016, 0.205, 0.552), p.chrome, 0.007)
         for i in (-1, 1):
-            _lamp(p, -3.924, s * 0.929, 1.03 + i * 0.137, 0.112, p.lamp if i > 0 else p.amber)
+            _lamp(p, -4.232, s * 1.016, 1.023 + i * 0.129, 0.107, p.lamp if i > 0 else p.amber)
             _lamp(p, 3.923, s * 1.142, 1.588 + i * 0.119, 0.089, p.brake if i < 0 else p.amber, True)
-        _beacon(p, -2.621, s * 0.936, 3.456)
+        g.pipe(
+            "Loader hinge cap",
+            [(-2.531, s * 1.435, 3.489), (-2.636, s * 1.435, 3.481)],
+            0.116,
+            p.accent,
+            10,
+        )
+        g.drum("Knuckle", (-2.59, s * 1.463, 3.486), 0.092, 0.151, p.iron, (0, s, 0), 18)
+        g.drum("Knuckle bolt", (-2.59, s * 1.54, 3.486), 0.047, 0.013, p.alloy, (0, s, 0), 8)
+        g.box("Cab sill", (-3.01, s * 1.14, 1.747), (1.279, 0.055, 0.045), p.alloy, 0.01)
+        g.pipe(
+            "Radiator guard",
+            [(-4.217, s * 1.19, 1.388), (-4.175, s * 1.19, 0.676), (-4.034, s * 1.056, 0.562)],
+            0.041,
+            p.iron,
+            10,
+        )
         _handle(p, -2.533, s, 1.134, 1.646)
         g.pipe(
             "Door seam",
@@ -379,7 +557,7 @@ def _loader(p):
             g.box("Compactor brace", (x, s * 1.264, 2.255), (0.075, 0.079, 2.31), p.paint, 0.016)
         for z, h, m in [(1.154, 0.155, p.iron), (1.329, 0.133, p.accent), (3.374, 0.139, p.paint)]:
             g.box("Compactor sill", (0.477, s * 1.302, z), (4.996, 0.088, h), m, 0.02)
-        g.box("Hydraulic tank", (-0.94, s * 0.956, 0.712), (1.271, 0.447, 0.782), p.iron, 0.036)
+        g.box("Hydraulic tank", (-0.94, s * 0.956, 0.712), (1.271, 0.447, 0.782), p.alloy, 0.036)
         for x in (-1.401, -0.521):
             g.box("Tank belt", (x, s * 0.956, 0.716), (0.076, 0.471, 0.797), p.alloy, 0.024)
         outline = [
@@ -411,10 +589,31 @@ def _loader(p):
             0.11,
             1.22,
         )
-        g.text_mesh("Unit name", "DUAL LOADER", (1.407, s * 1.358, 2.134), (-s, 0, 0), _UP, 0.145, p.iron)
+        g.text_mesh(
+            "Unit name", "DUAL LOADER", (1.407, s * 1.358, 2.134), (-s, 0, 0), _UP, 0.145, p.iron
+        )
         for i in range(10):
             x = -1.709 + i * 0.494
             _marker(p, x, s * 1.351, 1.144, p.brake if i % 2 else p.white)
+        _rivets(p.alloy, (-1.948, s * 1.347, 1.284), (2.864, s * 1.347, 1.284), 19, 0.014, (0, s, 0))
+        _edge_chips(p.oxide, s, 1.347, (-1.993, 1.362), (2.918, 1.362), 373 + s, 62)
+        _edge_chips(p.oxide, s, 1.442, (-0.71, 2.286), (-2.54, 3.42), 882 + s, 26)
+        _edge_chips(p.iron, s, 1.442, (-3.721, 3.26), (-4.208, 1.576), 118 + s, 34)
+        for t in (0.018, 0.059):
+            g.pipe(
+                "Hydraulic hose",
+                [
+                    (-0.447, s * 1.365, 1.36 + t),
+                    (-0.69, s * 1.406, 1.446 + t),
+                    (-1.356, s * 1.432, 1.952 + t),
+                    (-1.735, s * 1.437, 2.52 + t),
+                ],
+                0.014,
+                p.rubber,
+                8,
+            )
+        for x in (0.414, 2.394):
+            _rivets(p.iron, (x, s * 1.354, 2.014), (x, s * 1.354, 2.694), 2, 0.014, (0, s, 0))
 
 
 def _tractor(p):
@@ -437,9 +636,40 @@ def _tractor(p):
     for s in _SIDES:
         _side_window(p, s, -1.652, -0.659, 2.192, 2.728, 0.985, 0.913, 0.157)
         _mirror(p, s, -1.46, 0.975, 2.343, 1.18)
-        g.pipe("Vent quarter", [(-1.309, s * 0.994, 2.21), (-1.309, s * 0.919, 2.703)], 0.018, p.chrome, 8)
+        g.pipe(
+            "Vent quarter", [(-1.309, s * 0.994, 2.21), (-1.309, s * 0.919, 2.703)], 0.018, p.chrome, 8
+        )
         _handle(p, -0.782, s, 0.956, 1.961)
-        _lamp(p, -3.492, s * 0.662, 1.14, 0.178)
+        g.box("Headlamp nacelle", (-3.412, s * 0.761, 1.116), (0.204, 0.593, 0.285), p.chrome, 0.062)
+        for dy in (-0.123, 0.123):
+            _lamp(p, -3.506, s * (0.753 + dy), 1.139, 0.115)
+        _rivets(p.chrome, (-1.631, s * 0.958, 1.012), (-0.701, s * 0.958, 1.012), 8, 0.011, (0, s, 0))
+        _rivets(p.chrome, (-1.633, s * 0.958, 2.094), (-0.711, s * 0.958, 2.094), 8, 0.011, (0, s, 0))
+        g.box("Fuel step enclosure", (-1.166, s * 1.087, 0.837), (1.116, 0.365, 0.441), p.alloy, 0.039)
+        g.box("Step face", (-1.166, s * 1.278, 0.846), (0.941, 0.026, 0.283), p.iron, 0.011)
+        for z in g.series(0.762, 0.926, 3):
+            g.box("Step rib", (-1.166, s * 1.296, z), (0.903, 0.032, 0.024), p.alloy, 0.006)
+        # Rolled fender spanning the full tread, with a narrow stainless lip.
+        arc = [pi * (0.072 + 0.856 * j / 28) for j in range(29)]
+        rows = []
+        for y, r in [
+            (0.853, 0.644),
+            (1.198, 0.644),
+            (1.277, 0.63),
+            (1.321, 0.598),
+            (1.323, 0.563),
+            (1.281, 0.543),
+        ]:
+            rows.append([(-2.67 + r * cos(a), s * y, 0.563 + r * sin(a)) for a in arc])
+        g.grid("Rolled fender", rows, p.paint, reverse=s > 0)
+        g.pipe("Fender edge", rows[-2], 0.014, p.chrome, 8)
+        g.pipe(
+            "Air intake edge",
+            [(-3.184, s * 0.568, 2.091), (-2.052, s * 0.883, 2.092)],
+            0.012,
+            p.chrome,
+            8,
+        )
         _lamp(p, -3.421, s * 0.98, 0.981, 0.096, p.amber)
         g.pipe(
             "Cab door",
@@ -493,7 +723,23 @@ def _tractor(p):
         for z in (0.915, 1.352, 2.275, 2.529):
             g.drum("Heat shield band", (-0.403, s * 1.004, z), 0.163, 0.053, p.iron, _UP, 28)
         g.drum("Stack", (-0.403, s * 1.004, 2.988), 0.103, 0.883, p.alloy, _UP, 32, 0.012)
-        g.drum("Stack opening", (-0.403, s * 1.004, 3.431), 0.09, 0.009, p.rubber, _UP, 32)
+        g.pipe(
+            "Stack elbow",
+            [
+                (-0.403, s * 1.004, 3.362),
+                (-0.403, s * 1.004, 3.437),
+                (-0.388, s * 1.004, 3.497),
+                (-0.329, s * 1.004, 3.559),
+                (-0.217, s * 1.004, 3.625),
+            ],
+            0.104,
+            p.chrome,
+            24,
+        )
+        g.drum("Stack opening", (-0.214, s * 1.004, 3.627), 0.094, 0.008, p.rubber, (0.88, 0, 0.48), 24)
+        for z in g.series(1.478, 2.136, 10):
+            g.box("Heat shield slot", (-0.403, s * 1.159, z), (0.074, 0.004, 0.018), p.iron, 0.001)
+        _edge_chips(p.oxide, s, 1.294, (-1.538, 0.72), (-0.834, 0.718), 48 + s, 13)
 
 
 def _tow(p):
@@ -502,15 +748,19 @@ def _tow(p):
     _grille(p, -2.711, 1.014, 1.165, 0.409, 6)
     _bumper(p, -2.798, 0.582, 2.202, 0.236)
     _bumper(p, 2.708, 0.579, 2.023, 0.221, True)
-    _beacon(p, -0.219, 0, 1.918, 0.136)
+    g.box("Beacon platform", (-0.218, 0, 1.942), (0.295, 1.628, 0.073), p.iron, 0.028)
+    _beacon(p, -0.219, 0, 1.983, 0.137)
+    for y in (-0.749, -0.473, 0.473, 0.749):
+        _marker(p, -0.221, y, 1.994, p.amber)
+    g.box("Grille apron", (-2.619, 0, 0.99), (0.184, 2.073, 0.392), p.iron, 0.054)
     g.box("Recovery deck", (1.517, 0, 1.169), (2.146, 1.712, 0.123), p.iron, 0.047)
     g.drum("Cable spool", (0.883, 0, 1.517), 0.211, 0.688, p.alloy, (0, 1, 0), 32)
     for y in g.series(-0.266, 0.266, 12):
         g.drum("Wound cable", (0.883, y, 1.517), 0.222, 0.031, p.iron, (0, 1, 0), 24)
-    g.drum("Sheave", (2.389, 0, 2.111), 0.137, 0.283, p.iron, (0, 1, 0), 24)
+    g.drum("Sheave", (2.389, 0, 2.425), 0.137, 0.283, p.iron, (0, 1, 0), 24)
     g.pipe(
         "Hoist cable",
-        [(0.874, 0, 1.735), (2.309, 0, 2.239), (2.456, 0, 2.217), (2.506, 0, 2.121), (2.744, 0, 1.083)],
+        [(0.874, 0, 1.735), (2.309, 0, 2.553), (2.456, 0, 2.531), (2.506, 0, 2.435), (2.744, 0, 1.083)],
         0.018,
         p.chrome,
         12,
@@ -536,8 +786,17 @@ def _tow(p):
         _handle(p, -0.121, s, 1.109, 1.128)
         _mirror(p, s, -0.933, 1.047, 1.483, 0.601)
         g.box("Headlight bezel", (-2.686, s * 0.855, 1.024), (0.155, 0.472, 0.252), p.iron, 0.036)
-        for d in (-0.104, 0.104):
-            _lamp(p, -2.761, s * (0.851 + d), 1.036, 0.096)
+        _lamp(p, -2.751, s * 0.85, 1.036, 0.136)
+        g.pipe(
+            "Hood relief",
+            [(-2.501, s * 0.679, 1.423), (-2.412, s * 0.656, 1.448), (-1.237, s * 0.671, 1.449)],
+            0.014,
+            p.chrome,
+            8,
+        )
+        _edge_chips(p.oxide, s, 1.097, (-2.503, 1.267), (0.061, 1.268), 70 + s, 38)
+        _rivets(p.alloy, (0.323, s * 1.026, 0.576), (1.158, s * 1.026, 0.576), 6, 0.011, (0, s, 0))
+        _rivets(p.iron, (0.365, s * 0.979, 1.361), (1.106, s * 0.979, 1.361), 6, 0.009, (0, s, 0))
         _lamp(p, -2.697, s * 0.838, 0.819, 0.068, p.amber)
         _lamp(p, 2.667, s * 0.776, 0.798, 0.084, p.brake, True)
         g.pipe(
@@ -569,9 +828,36 @@ def _tow(p):
             g.box("Vent", (0.748, s * 1.029, z), (0.689, 0.015, 0.021), p.iron, 0.007)
         _handle(p, 0.748, s, 1.03, 1.029)
         g.box("Boom plate", (0.79, s * 0.39, 1.483), (0.636, 0.113, 0.517), p.accent, 0.035)
-        g.pipe("Boom", [(0.776, s * 0.401, 1.438), (2.372, s * 0.117, 2.107)], 0.095, p.accent, 8)
-        g.pipe("Brace", [(1.871, s * 0.361, 1.252), (1.391, s * 0.314, 1.702)], 0.063, p.iron, 8)
-        g.drum("Sheave cap", (2.389, s * 0.172, 2.111), 0.087, 0.049, p.chrome, (0, s, 0), 16)
+        g.pipe("Boom", [(0.776, s * 0.401, 1.438), (2.372, s * 0.117, 2.421)], 0.118, p.accent, 8)
+        g.pipe(
+            "Tension cable", [(0.337, s * 0.571, 1.738), (2.352, s * 0.173, 2.531)], 0.021, p.iron, 8
+        )
+        g.pipe(
+            "Headboard",
+            [
+                (0.25, s * 0.719, 1.362),
+                (0.309, s * 0.591, 1.835),
+                (0.4, s * 0.583, 1.855),
+                (0.661, s * 0.571, 1.547),
+            ],
+            0.033,
+            p.accent,
+            8,
+        )
+        g.drum("Boom trunnion", (0.811, s * 0.45, 1.459), 0.102, 0.157, p.iron, (0, s, 0), 18)
+        g.drum("Pivot cap", (0.811, s * 0.542, 1.459), 0.061, 0.044, p.alloy, (0, s, 0), 8)
+        for t in (0.25, 0.45, 0.65, 0.85):
+            g.drum(
+                "Boom rivet",
+                (0.776 + 1.596 * t, s * (0.502 - 0.284 * t), 1.438 + 0.983 * t),
+                0.021,
+                0.026,
+                p.iron,
+                (0, s, 0),
+                8,
+            )
+        g.pipe("Brace", [(1.871, s * 0.361, 1.252), (1.391, s * 0.314, 1.816)], 0.063, p.iron, 8)
+        g.drum("Sheave cap", (2.389, s * 0.172, 2.425), 0.087, 0.049, p.chrome, (0, s, 0), 16)
         for i in range(6):
             g.box(
                 "Safety chevron",
@@ -584,9 +870,40 @@ def _tow(p):
 
 
 def _wagon(p):
-    _screen(p, -1.014, -0.381, 1.271, 1.681, 0.784, 0.691, split=False)
+    _screen(p, -1.014, -0.453, 1.271, 1.681, 0.784, 0.691, split=False)
     _screen(p, 2.371, 1.649, 1.289, 1.684, 0.781, 0.644, back=True, split=False)
-    _grille(p, -2.477, 0.918, 0.972, 0.359, 11, True)
+    _grille(p, -2.477, 0.918, 0.972, 0.359, 6)
+    g.box("Roof light bar", (-0.182, 0, 1.851), (0.091, 1.343, 0.067), p.iron, 0.021)
+    for y in (-0.528, -0.267, 0.267, 0.528):
+        _lamp(p, -0.164, y, 1.936, 0.089)
+        g.box("Rack clamp", (-0.162, y, 1.86), (0.126, 0.098, 0.059), p.iron, 0.012)
+    for s in _SIDES:
+        g.pipe(
+            "Basket rim",
+            [
+                (-0.237, s * 0.651, 1.87),
+                (-0.164, s * 0.657, 1.993),
+                (1.362, s * 0.657, 1.993),
+                (1.453, s * 0.657, 1.872),
+            ],
+            0.019,
+            p.iron,
+            8,
+        )
+        for x in (0.218, 0.693, 1.167):
+            g.pipe("Roof stanchion", [(x, s * 0.588, 1.835), (x, s * 0.659, 1.99)], 0.018, p.iron, 8)
+        g.pipe(
+            "Rack longitudinal runner",
+            [(-0.189, s * 0.659, 1.857), (1.443, s * 0.659, 1.857)],
+            0.021,
+            p.iron,
+            8,
+        )
+        g.pipe(
+            "Hood bead", [(-2.327, s * 0.548, 1.124), (-1.173, s * 0.577, 1.252)], 0.014, p.chrome, 8
+        )
+    for x in (-0.158, 1.365):
+        g.pipe("Upper rail", [(x, -0.657, 1.993), (x, 0.657, 1.993)], 0.017, p.alloy, 8)
     _bumper(p, -2.625, 0.585, 1.936, 0.203)
     _bumper(p, 2.593, 0.571, 1.941, 0.225, True)
     g.box("Front fascia", (-2.438, 0, 0.915), (0.175, 1.819, 0.369), p.paint, 0.062, (0, 0.211, 0))
@@ -613,19 +930,19 @@ def _wagon(p):
             [
                 (-0.749, s * 1.005, 1.248),
                 (0.144, s * 1.005, 1.248),
-                (0.118, s * 0.844, 1.619),
-                (-0.266, s * 0.833, 1.619),
+                (0.118, s * 0.886, 1.619),
+                (-0.266, s * 0.875, 1.619),
             ],
             (0, s, 0),
         )
-        _side_window(p, s, 0.232, 0.779, 1.25, 1.625, 1.004, 0.846)
+        _side_window(p, s, 0.232, 0.779, 1.25, 1.625, 1.004, 0.887)
         _window(
             p,
             [
                 (0.878, s * 1.001, 1.265),
                 (1.777, s * 0.991, 1.318),
-                (1.484, s * 0.825, 1.603),
-                (0.858, s * 0.841, 1.624),
+                (1.484, s * 0.866, 1.603),
+                (0.858, s * 0.881, 1.624),
             ],
             (0, s, 0),
         )
@@ -657,17 +974,23 @@ def _wagon(p):
                     p.chrome,
                     8,
                 )
-            for z in (0.963, 1.021, 1.083):
-                g.pipe(
-                    "Wood grain",
-                    [
-                        (a, s * (y1 + 0.001), 0.907 + (z - 0.907) * (z1 - 0.907) / 0.244),
-                        (b, s * (y2 + 0.001), z),
-                    ],
-                    0.003,
-                    p.iron,
-                    5,
-                )
+            for j in range(1, 11):
+                points = []
+                for f in g.series(0.014, 0.986, 9):
+                    ht = (z1 - 0.907) * (1 - f) + 0.244 * f
+                    dz = 0.004 * sin(j * 2 + f * 13) + 0.003 * sin(j * 6.1 + f * 21)
+                    points.append(
+                        (a + (b - a) * f, s * (y1 + (y2 - y1) * f + 0.0004), 0.907 + j * ht / 11 + dz)
+                    )
+                g.pipe("Walnut grain", points, 0.0016 if j % 2 else 0.0024, p.oxide, 4)
+            _rivets(
+                p.alloy,
+                (a + 0.038, s * (y1 + 0.003), 0.924),
+                (b - 0.038, s * (y2 + 0.003), 0.924),
+                4,
+                0.006,
+                (0, s, 0),
+            )
         for x in (0.048, 0.756):
             _handle(p, x, s, 1.025, 1.095)
         for x in (-0.787, 0.181, 0.886):
@@ -715,21 +1038,45 @@ def _camper(p):
     _bumper(p, 3.083, 0.487, 2.326, 0.191, True)
     _grille(p, -3.164, 1.085, 1.171, 0.486, 6)
     _screen(p, 3.231, 3.224, 1.615, 2.258, 0.767, 0.767, back=True, split=False)
-    g.box("Cab over band", (-3.085, 0, 2.244), (0.098, 2.078, 0.165), p.accent, 0.043, (0, 0.296, 0))
-    g.text_mesh("Camper badge", "XANADU", (-3.162, 0, 2.251), (0, -1, 0), _UP, 0.115, p.white, 0.123, 1.65)
-    for x, z in ((-0.547, 2.495), (1.414, 2.702)):
+    g.box("Cab visor trim", (-3.104, 0, 2.138), (0.082, 2.18, 0.062), p.alloy, 0.022)
+    for y in (-0.927, -0.663, -0.204, 0, 0.204, 0.663, 0.927):
+        _marker(p, -3.119, y, 2.221, p.amber)
+    g.text_mesh(
+        "Camper badge", "XANADU", (-3.198, 0, 1.392), (0, -1, 0), _UP, 0.085, p.chrome, 0.096, 1.68
+    )
+    for x, z in ((-1.022, 2.539), (0.346, 2.644), (1.82, 2.737)):
+        g.box("Vent weather seal", (x, 0, z - 0.176), (0.866, 0.749, 0.127), p.paint, 0.026)
         g.box("Roof vent", (x, 0, z), (0.982, 0.839, 0.312), p.white, 0.071)
+        for s in _SIDES:
+            for j in range(6):
+                g.box(
+                    "Air intake",
+                    (x + 0.046 + j * 0.061, s * 0.421, z),
+                    (0.032, 0.012, 0.121),
+                    p.iron,
+                    0.005,
+                )
         for j in range(8):
-            g.box("Vent slot", (x - 0.317 + 0.092 * j, 0, z + 0.157), (0.054, 0.541, 0.012), p.iron, 0.004)
+            g.box(
+                "Vent slot", (x - 0.317 + 0.092 * j, 0, z + 0.157), (0.054, 0.541, 0.012), p.iron, 0.004
+            )
     for s in _SIDES:
         _mirror(p, s, -2.708, 1.133, 1.712, 0.911)
+        _edge_chips(p.oxide, s, 1.194, (-2.617, 1.432), (2.783, 1.432), 127 + s, 64)
+        _edge_chips(p.paint, s, 1.194, (-2.661, 1.305), (2.799, 1.305), 95 + s, 47)
+        _rivets(p.iron, (-2.665, s * 1.197, 1.141), (2.808, s * 1.197, 1.141), 32, 0.008, (0, s, 0))
+        for x in (-1.766, 0.067, 0.746, 1.998):
+            g.pipe("Siding joint", [(x, s * 1.167, 0.402), (x, s * 1.167, 2.072)], 0.007, p.oxide, 6)
+        for z in (0.561, 1.093, 1.878):
+            g.box("Door hinge", (0.074, s * 1.218, z), (0.083, 0.036, 0.104), p.alloy, 0.011)
+        g.box("Light recess", (-3.119, s * 0.819, 1.087), (0.152, 0.416, 0.389), p.iron, 0.046)
+        _lamp(p, -3.191, s * 0.819, 1.085, 0.146)
         _side_window(p, s, -2.704, -1.833, 1.538, 2.03, 1.186, offset=0.104)
         _side_window(p, s, -1.67, -0.049, 1.571, 2.01, 1.186, rail=True)
         _side_window(p, s, 0.189, 0.634, 1.552, 2.015, 1.196)
         _side_window(p, s, 0.904, 1.916, 1.568, 2.021, 1.196, rail=True)
         _side_window(p, s, 2.105, 2.818, 1.562, 2.011, 1.188)
         for i in (-1, 1):
-            _lamp(p, -3.145, s * (0.838 + i * 0.115), 1.079, 0.113)
             _lamp(p, 3.022, s * (0.824 + i * 0.108), 0.933, 0.092, p.brake, True)
         _marker(p, -2.695, s * 1.172, 0.922, p.amber)
         _marker(p, 2.721, s * 1.172, 0.921, p.brake)
@@ -757,7 +1104,9 @@ def _camper(p):
         _handle(p, 0.585, s, 1.213, 1.282)
         g.box("Entry step", (0.387, s * 1.189, 0.343), (0.788, 0.242, 0.074), p.iron, 0.018)
         for a, b in [(-1.661, -0.879), (-0.82, 0.017), (1.622, 2.704)]:
-            g.box("Storage hatch", ((a + b) / 2, s * 1.174, 0.681), (b - a, 0.043, 0.477), p.alloy, 0.019)
+            g.box(
+                "Storage hatch", ((a + b) / 2, s * 1.174, 0.681), (b - a, 0.043, 0.477), p.alloy, 0.019
+            )
             g.box(
                 "Hatch insert",
                 ((a + b) / 2, s * 1.196, 0.681),
@@ -766,6 +1115,7 @@ def _camper(p):
                 0.008,
             )
             _handle(p, (a + b) / 2, s, 1.213, 0.817)
+            _rivets(p.iron, (a + 0.04, s * 1.207, 0.5), (b - 0.04, s * 1.207, 0.5), 4, 0.008, (0, s, 0))
         for x in (-2.257, 1.064):
             _arch(p, x, 1.176, 0.431, s, p.alloy)
         for x in (-2.645, -1.836, -0.786, 0.115, 1.016, 1.92, 2.739):

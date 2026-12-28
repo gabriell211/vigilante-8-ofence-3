@@ -18,14 +18,23 @@ def wheel(tag, x, y, radius, width, style):
     axis = (0, side, 0)
     h = width / 2
     r = radius
-    rim = r * {"sport": 0.692, "classic": 0.603, "wire": 0.618, "truck": 0.535, "offroad": 0.472}[style]
+    rim = (
+        r
+        * {
+            "sport": 0.634,
+            "classic": 0.576,
+            "wire": 0.618,
+            "truck": 0.535,
+            "offroad": 0.472,
+        }[style]
+    )
     rubber = surface("Rubber_Tread", (0.012, 0.014, 0.016), 0.015, 0.59)
     band = surface("Rubber_Side", (0.031, 0.032, 0.034), 0.05, 0.45)
     alloy = surface("Machined_Alloy", (0.59, 0.61, 0.63), 0.91, 0.215)
     dark = surface("Wheel_Graphite", (0.033, 0.038, 0.047), 0.74, 0.302)
     brake = surface("Brake_Disc", (0.183, 0.163, 0.14), 0.75, 0.39)
     red = surface("Brake_Paint", (0.68, 0.028, 0.009), 0.42, 0.28)
-    oldwhite = surface("Rubber_Cream", (0.62, 0.55, 0.433), 0.03, 0.48)
+    emblem = surface("Burnished copper", (0.565, 0.172, 0.039), 0.82, 0.265)
     hub = g.link("Axle_" + tag, None, (x, y, r))
     hub.empty_display_size = r * 0.16
     g.owner = hub
@@ -63,7 +72,10 @@ def wheel(tag, x, y, radius, width, style):
         (0.945 * h, rim * 0.958),
     ]
     lathe(
-        "Pneu", [(-a, b) for a, b in shoulder[:0:-1]] + shoulder + [(-h * 0.945, rim * 0.958)], rubber, 56
+        "Pneu",
+        [(-a, b) for a, b in shoulder[:0:-1]] + shoulder + [(-h * 0.945, rim * 0.958)],
+        rubber,
+        56,
     )
     z1 = rim + 0.39 * (d - rim)
     lathe(
@@ -74,8 +86,29 @@ def wheel(tag, x, y, radius, width, style):
             (h * 1.026, z1 - 0.02 * r),
             (h * 1.006, z1 - 0.044 * r),
         ],
-        oldwhite if style == "classic" else band,
+        band,
     )
+    # Moulded sidewall bead and lettering ribs.
+    for r0 in (z1 - 0.053 * r, z1 + 0.066 * r):
+        lathe(
+            "Cordão",
+            [(h * 1.02, r0 + 0.009 * r), (h * 1.039, r0), (h * 1.02, r0 - 0.009 * r)],
+            band,
+            52,
+        )
+    if style in ("sport", "classic", "offroad"):
+        blocks = []
+        quads = []
+        for i in range(64):
+            if i % 32 in (4, 5, 6, 7, 17, 18, 19, 20):
+                continue
+            start = len(blocks)
+            for off, dr in [(0, -1), (0.67, -1), (0.66, 1), (0.17, 1)]:
+                a = tau * (i + off) / 64
+                rr = z1 + 0.028 * dr * r
+                blocks.append((rr * cos(a), side * h * 1.034, rr * sin(a)))
+            quads.append([start + k for k in range(4)])
+        g.mesh("Marcas de molde", blocks, quads, band)
     # Alternating chevrons on the outer shoulders leave the centre grooves visible.
     vs, fs = [], []
     count = 36 if knobby else 52
@@ -86,8 +119,20 @@ def wheel(tag, x, y, radius, width, style):
                 for a, b in [(0, 0), (1, 0), (1, 1), (0, 1)]:
                     t = (i + 0.74 * a + 0.38 * b + 0.35 * s) * tau / count
                     R = d * 0.924 if k == 0 else r * (1 if b else 0.975)
-                    vs.append((R * cos(t), s * h * (0.96 - b * (0.90 if knobby else 0.41)), R * sin(t)))
-            for f in [(4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]:
+                    vs.append(
+                        (
+                            R * cos(t),
+                            s * h * (0.96 - b * (0.90 if knobby else 0.41)),
+                            R * sin(t),
+                        )
+                    )
+            for f in [
+                (4, 5, 6, 7),
+                (0, 1, 5, 4),
+                (1, 2, 6, 5),
+                (2, 3, 7, 6),
+                (3, 0, 4, 7),
+            ]:
                 fs.append(tuple(base + u for u in (f if s > 0 else f[::-1])))
     g.mesh("Sulcos", vs, fs, rubber)
     lathe(
@@ -103,12 +148,34 @@ def wheel(tag, x, y, radius, width, style):
         ],
         alloy,
     )
-    g.drum("Rotor", (0, side * (h - 0.398 * rim), 0), rim * 0.774, 0.08 * rim, brake, axis, 40)
-    g.drum("Hub", (0, side * (h - 0.185 * rim), 0), rim * 0.273, 0.24 * rim, dark, axis, 32, 0.016 * rim)
+    g.drum(
+        "Rotor",
+        (0, side * (h - 0.398 * rim), 0),
+        rim * 0.774,
+        0.08 * rim,
+        brake,
+        axis,
+        40,
+    )
+    g.drum(
+        "Hub",
+        (0, side * (h - 0.185 * rim), 0),
+        rim * 0.273,
+        0.24 * rim,
+        dark,
+        axis,
+        32,
+        0.016 * rim,
+    )
     if style == "truck":
         lathe(
             "Pressed steel",
-            [(h * 0.84, 0.91 * rim), (h * 0.66, 0.8 * rim), (h * 0.52, 0.48 * rim), (h * 0.97, 0.32 * rim)],
+            [
+                (h * 0.84, 0.91 * rim),
+                (h * 0.66, 0.8 * rim),
+                (h * 0.52, 0.48 * rim),
+                (h * 0.97, 0.32 * rim),
+            ],
             alloy,
         )
         for k in range(10):
@@ -123,8 +190,8 @@ def wheel(tag, x, y, radius, width, style):
                 12,
             )
     else:
-        for k in range({"classic": 5, "sport": 6, "offroad": 8, "wire": 18}[style]):
-            t = k * tau / {"classic": 5, "sport": 6, "offroad": 8, "wire": 18}[style]
+        for k in range({"classic": 5, "sport": 5, "offroad": 8, "wire": 18}[style]):
+            t = k * tau / {"classic": 5, "sport": 5, "offroad": 8, "wire": 18}[style]
 
             def pt(length, off, dy, t=t):
                 return (
@@ -156,7 +223,7 @@ def wheel(tag, x, y, radius, width, style):
                     "Spoke",
                     [pt(*q) for q in strip],
                     [pt(a, b, c - 0.13) for a, b, c in strip],
-                    alloy if style != "offroad" else dark,
+                    dark,
                     rim * 0.018,
                 )
                 if style == "sport":
@@ -174,7 +241,7 @@ def wheel(tag, x, y, radius, width, style):
                             pt(0.89, 0.039, -0.112),
                             pt(0.4, 0.02, -0.10),
                         ],
-                        dark,
+                        brake,
                     )
     for i in range(6):
         t = tau * i / 6
@@ -187,6 +254,15 @@ def wheel(tag, x, y, radius, width, style):
             axis,
             6,
         )
-    g.drum("Cap", (0, side * h, 0), 0.133 * rim, 0.12 * rim, alloy, axis, 24, 0.012 * rim)
+    g.drum(
+        "Cap",
+        (0, side * h, 0),
+        0.133 * rim,
+        0.12 * rim,
+        emblem if style in {"sport", "classic"} else alloy,
+        axis,
+        24,
+        0.012 * rim,
+    )
     g.owner = old
     return hub

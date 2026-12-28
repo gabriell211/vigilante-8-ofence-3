@@ -8,17 +8,17 @@
   "sourceSha256": "fb8a0f72ea32832c796d2a36d04bda13dea7ca7921610856d2e30d98c4fee3b4",
   "dimensions": [
     7.194,
-    2.7937,
-    3.43549
+    2.8097,
+    3.71421
   ],
-  "triangles": 67790,
+  "triangles": 89806,
   "materials": [
     {
       "name": "livingston_truck_enamel",
       "color": [
-        0.39,
-        0.023,
-        0.017,
+        0.297,
+        0.011,
+        0.009,
         1.0
       ],
       "metallic": 0.37,
@@ -64,13 +64,13 @@
     {
       "name": "livingston_truck_smoked glass",
       "color": [
-        0.015,
-        0.043,
-        0.06,
-        1.0
+        0.016,
+        0.024,
+        0.034,
+        0.66
       ],
-      "metallic": 0.43,
-      "smoothness": 0.796,
+      "metallic": 0.12,
+      "smoothness": 0.861,
       "emission": [
         0.0,
         0.0,
@@ -112,9 +112,9 @@
     {
       "name": "livingston_truck_stripe",
       "color": [
-        0.78,
-        0.45,
-        0.133,
+        0.69,
+        0.612,
+        0.485,
         1.0
       ],
       "metallic": 0.2,
@@ -152,9 +152,25 @@
       "metallic": 0.13,
       "smoothness": 0.83,
       "emission": [
-        0.54,
-        0.102,
-        0.002
+        2.22,
+        0.412,
+        0.009
+      ]
+    },
+    {
+      "name": "livingston_truck_fluted reflector",
+      "color": [
+        0.51,
+        0.479,
+        0.341,
+        1.0
+      ],
+      "metallic": 0.79,
+      "smoothness": 0.857,
+      "emission": [
+        0.9,
+        0.626,
+        0.32
       ]
     },
     {
@@ -168,9 +184,25 @@
       "metallic": 0.3,
       "smoothness": 0.815,
       "emission": [
-        1.25,
-        0.91,
-        0.6
+        8.7,
+        5.66,
+        2.9
+      ]
+    },
+    {
+      "name": "livingston_truck_halogen core",
+      "color": [
+        0.92,
+        0.71,
+        0.44,
+        1.0
+      ],
+      "metallic": 0.23,
+      "smoothness": 0.88,
+      "emission": [
+        16.1,
+        12.7,
+        7.3
       ]
     },
     {
@@ -187,6 +219,22 @@
         0.18,
         0.002,
         0.001
+      ]
+    },
+    {
+      "name": "livingston_truck_edge oxide",
+      "color": [
+        0.122,
+        0.056,
+        0.021,
+        1.0
+      ],
+      "metallic": 0.19,
+      "smoothness": 0.35,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
       ]
     },
     {
@@ -278,5 +326,5 @@
     "Wheel_RL",
     "Wheel_RR"
   ],
-  "fbxSha256": "c1e747fb87d45ba829e93d6a25b286a59b498c310b2fff0caf67006cc88cfa10"
+  "fbxSha256": "e37eeaadc64f0e8b18066a908a61c3fc5e06de4b08b5cf35d928e49741a9f90d"
 }

@@ -8,17 +8,17 @@
   "sourceSha256": "9f90f1848b3c0133ef79611b3aad5f1ae7ef193240a231664c973f476aff2eaa",
   "dimensions": [
     6.631,
-    2.91737,
-    2.87792
+    2.93337,
+    2.9
   ],
-  "triangles": 61052,
+  "triangles": 84500,
   "materials": [
     {
       "name": "xanadu_rv_enamel",
       "color": [
-        0.735,
-        0.655,
-        0.503,
+        0.673,
+        0.543,
+        0.369,
         1.0
       ],
       "metallic": 0.37,
@@ -64,13 +64,13 @@
     {
       "name": "xanadu_rv_smoked glass",
       "color": [
-        0.015,
-        0.043,
-        0.06,
-        1.0
+        0.016,
+        0.024,
+        0.034,
+        0.66
       ],
-      "metallic": 0.43,
-      "smoothness": 0.796,
+      "metallic": 0.12,
+      "smoothness": 0.861,
       "emission": [
         0.0,
         0.0,
@@ -110,19 +110,19 @@
       ]
     },
     {
-      "name": "xanadu_rv_stripe",
+      "name": "xanadu_rv_indicator",
       "color": [
-        0.451,
-        0.094,
-        0.029,
+        0.925,
+        0.217,
+        0.007,
         1.0
       ],
-      "metallic": 0.2,
-      "smoothness": 0.76,
+      "metallic": 0.13,
+      "smoothness": 0.83,
       "emission": [
-        0.0,
-        0.0,
-        0.0
+        2.22,
+        0.412,
+        0.009
       ]
     },
     {
@@ -142,6 +142,38 @@
       ]
     },
     {
+      "name": "xanadu_rv_edge oxide",
+      "color": [
+        0.122,
+        0.056,
+        0.021,
+        1.0
+      ],
+      "metallic": 0.19,
+      "smoothness": 0.35,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "xanadu_rv_fluted reflector",
+      "color": [
+        0.51,
+        0.479,
+        0.341,
+        1.0
+      ],
+      "metallic": 0.79,
+      "smoothness": 0.857,
+      "emission": [
+        0.9,
+        0.626,
+        0.32
+      ]
+    },
+    {
       "name": "xanadu_rv_quartz headlight",
       "color": [
         0.76,
@@ -152,9 +184,25 @@
       "metallic": 0.3,
       "smoothness": 0.815,
       "emission": [
-        1.25,
-        0.91,
-        0.6
+        8.7,
+        5.66,
+        2.9
+      ]
+    },
+    {
+      "name": "xanadu_rv_halogen core",
+      "color": [
+        0.92,
+        0.71,
+        0.44,
+        1.0
+      ],
+      "metallic": 0.23,
+      "smoothness": 0.88,
+      "emission": [
+        16.1,
+        12.7,
+        7.3
       ]
     },
     {
@@ -174,19 +222,19 @@
       ]
     },
     {
-      "name": "xanadu_rv_indicator",
+      "name": "xanadu_rv_stripe",
       "color": [
-        0.925,
-        0.217,
-        0.007,
+        0.629,
+        0.139,
+        0.024,
         1.0
       ],
-      "metallic": 0.13,
-      "smoothness": 0.83,
+      "metallic": 0.2,
+      "smoothness": 0.76,
       "emission": [
-        0.54,
-        0.102,
-        0.002
+        0.0,
+        0.0,
+        0.0
       ]
     },
     {
@@ -222,15 +270,15 @@
       ]
     },
     {
-      "name": "Rubber_Cream",
+      "name": "Rubber_Side",
       "color": [
-        0.62,
-        0.55,
-        0.433,
+        0.031,
+        0.032,
+        0.034,
         1.0
       ],
-      "metallic": 0.03,
-      "smoothness": 0.52,
+      "metallic": 0.05,
+      "smoothness": 0.55,
       "emission": [
         0.0,
         0.0,
@@ -284,6 +332,22 @@
         0.0,
         0.0
       ]
+    },
+    {
+      "name": "Burnished copper",
+      "color": [
+        0.565,
+        0.172,
+        0.039,
+        1.0
+      ],
+      "metallic": 0.82,
+      "smoothness": 0.735,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
     }
   ],
   "roll": [
@@ -292,5 +356,5 @@
     "Wheel_RL",
     "Wheel_RR"
   ],
-  "fbxSha256": "e5fbfff534f675276a64a167c37a4c8caabb80e05fe592ab6daaa85bab32a7c4"
+  "fbxSha256": "8485a83766bccd4dbe18774d71841c0dbcc956bb0f10ae92055232ba61441a17"
 }

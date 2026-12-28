@@ -14,13 +14,20 @@ from mathutils import Matrix
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.dont_write_bytecode = True
+import finish
 import geometry as g
 import source
 import studio
 
 CARS = {
     "racers": ["tsunami", "vertigo"],
-    "classics": ["thunderbolt", "el_guerrero", "marathon", "excelsior_stretch", "palomino_xiii"],
+    "classics": [
+        "thunderbolt",
+        "el_guerrero",
+        "marathon",
+        "excelsior_stretch",
+        "palomino_xiii",
+    ],
     "utility": [
         "blue_burro_bus",
         "xanadu_rv",
@@ -89,10 +96,13 @@ def reference(groups, indices, low, high):
 
 
 def paint_data(material):
-    data = next(n for n in material.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs
+    data = next(
+        n for n in material.node_tree.nodes if n.type == "BSDF_PRINCIPLED"
+    ).inputs
     return {
         "name": material.name,
-        "color": [round(x, 6) for x in data["Base Color"].default_value],
+        "color": [round(x, 6) for x in data["Base Color"].default_value[:3]]
+        + [round(data["Alpha"].default_value, 3)],
         "metallic": round(data["Metallic"].default_value, 5),
         "smoothness": round(1 - data["Roughness"].default_value, 5),
         "emission": [
@@ -119,7 +129,9 @@ def bake(car):
         obj.matrix_basis = Matrix.Identity(4)
         bm = bmesh.new()
         bm.from_mesh(obj.data)
-        bmesh.ops.triangulate(bm, faces=list(bm.faces), quad_method="BEAUTY", ngon_method="BEAUTY")
+        bmesh.ops.triangulate(
+            bm, faces=list(bm.faces), quad_method="BEAUTY", ngon_method="BEAUTY"
+        )
 
         def tiny(face):
             a, b, c = (v.co for v in face.verts)
@@ -144,6 +156,7 @@ def bake(car):
 
 
 def export(car, folder, key):
+    finish.for_export()
     total = bake(car)
     colors = {
         mat.name: paint_data(mat)
@@ -183,7 +196,11 @@ def export(car, folder, key):
     return {
         "triangles": total,
         "materials": list(colors.values()),
-        "roll": [p.name for p in car.objects if p.name.startswith("Wheel_") and p.type == "EMPTY"],
+        "roll": [
+            p.name
+            for p in car.objects
+            if p.name.startswith("Wheel_") and p.type == "EMPTY"
+        ],
         "fbxSha256": hashlib.sha256(fbx.read_bytes()).hexdigest(),
     }
 
@@ -205,6 +222,7 @@ def generate(args, key):
     span = max((high - low).x, 1.76 * (high - low).z, (high - low).y * 1.54)
     if key == "tsunami":
         span *= 1.125
+    finish.apply(key)
     reference(data, groups, low, high)
     studio.setup(center, span, args.width, args.samples, args.threads)
     scene = bpy.context.scene
@@ -226,7 +244,9 @@ def generate(args, key):
                 view.shading.show_cavity = True
     if not args.render_only:
         bpy.context.preferences.filepaths.save_version = 0
-        bpy.ops.wm.save_as_mainfile(filepath=str(folder / (key + ".blend")), compress=True)
+        bpy.ops.wm.save_as_mainfile(
+            filepath=str(folder / (key + ".blend")), compress=True
+        )
     for view in args.angles:
         studio.camera(center, span, view)
         scene.render.filepath = str(folder / (key + "-" + view + ".png"))
@@ -252,11 +272,18 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--source", type=Path, default=ROOT)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--models", nargs="+", choices=list(MODULES), default=list(MODULES))
+    parser.add_argument(
+        "--models", nargs="+", choices=list(MODULES), default=list(MODULES)
+    )
     parser.add_argument("--width", type=int, default=1280)
     parser.add_argument("--samples", type=int, default=16)
     parser.add_argument("--threads", type=int, default=6)
-    parser.add_argument("--angles", nargs="*", choices=["front", "rear", "side", "top"], default=["front"])
+    parser.add_argument(
+        "--angles",
+        nargs="*",
+        choices=["front", "rear", "side", "top"],
+        default=["front"],
+    )
     parser.add_argument("--render-only", action="store_true")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1 :])
     args.out = args.out.resolve()

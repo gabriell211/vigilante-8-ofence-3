@@ -8,21 +8,21 @@
   "sourceSha256": "6400b125923a6488c5846079835cfb7eab2bcb99f29fba8fbd33853c9476b9de",
   "dimensions": [
     5.09877,
-    2.43809,
-    1.63644
+    2.49711,
+    1.83731
   ],
-  "triangles": 45276,
+  "triangles": 56552,
   "materials": [
     {
       "name": "chrono_stinger_Canopy",
       "color": [
-        0.012,
-        0.043,
-        0.064,
-        1.0
+        0.016,
+        0.024,
+        0.034,
+        0.43
       ],
-      "metallic": 0.57,
-      "smoothness": 0.895,
+      "metallic": 0.12,
+      "smoothness": 0.861,
       "emission": [
         0.0,
         0.0,
@@ -32,9 +32,9 @@
     {
       "name": "chrono_stinger_Enamel",
       "color": [
-        0.172,
-        0.031,
-        0.37,
+        0.151,
+        0.047,
+        0.317,
         1.0
       ],
       "metallic": 0.49,
@@ -64,13 +64,45 @@
     {
       "name": "chrono_stinger_Livery",
       "color": [
-        0.022,
-        0.586,
-        0.714,
+        0.082,
+        0.477,
+        0.548,
         1.0
       ],
       "metallic": 0.23,
       "smoothness": 0.745,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "chrono_stinger_Leather",
+      "color": [
+        0.021,
+        0.018,
+        0.016,
+        1.0
+      ],
+      "metallic": 0.016,
+      "smoothness": 0.507,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "chrono_stinger_Alloy",
+      "color": [
+        0.441,
+        0.449,
+        0.421,
+        1.0
+      ],
+      "metallic": 0.85,
+      "smoothness": 0.72,
       "emission": [
         0.0,
         0.0,
@@ -94,15 +126,15 @@
       ]
     },
     {
-      "name": "chrono_stinger_Alloy",
+      "name": "chrono_stinger_Rubber",
       "color": [
-        0.441,
-        0.449,
-        0.421,
+        0.008,
+        0.01,
+        0.012,
         1.0
       ],
-      "metallic": 0.85,
-      "smoothness": 0.72,
+      "metallic": 0.03,
+      "smoothness": 0.438,
       "emission": [
         0.0,
         0.0,
@@ -126,19 +158,19 @@
       ]
     },
     {
-      "name": "chrono_stinger_Rubber",
+      "name": "chrono_stinger_Reflector",
       "color": [
-        0.008,
-        0.01,
-        0.012,
+        0.72,
+        0.48,
+        0.21,
         1.0
       ],
-      "metallic": 0.03,
-      "smoothness": 0.438,
+      "metallic": 0.67,
+      "smoothness": 0.82,
       "emission": [
-        0.0,
-        0.0,
-        0.0
+        2.4,
+        1.2,
+        0.31
       ]
     },
     {
@@ -152,9 +184,25 @@
       "metallic": 0.38,
       "smoothness": 0.844,
       "emission": [
-        1.7,
-        1.35,
-        0.94
+        8.65,
+        5.04,
+        1.98
+      ]
+    },
+    {
+      "name": "chrono_stinger_Halogen",
+      "color": [
+        0.998,
+        0.929,
+        0.845,
+        1.0
+      ],
+      "metallic": 0.19,
+      "smoothness": 0.84,
+      "emission": [
+        15.3,
+        11.2,
+        5.8
       ]
     },
     {
@@ -268,6 +316,22 @@
         0.0,
         0.0
       ]
+    },
+    {
+      "name": "Burnished copper",
+      "color": [
+        0.565,
+        0.172,
+        0.039,
+        1.0
+      ],
+      "metallic": 0.82,
+      "smoothness": 0.735,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
     }
   ],
   "roll": [
@@ -276,5 +340,5 @@
     "Wheel_RL",
     "Wheel_RR"
   ],
-  "fbxSha256": "3e8b2bc03036266046dc8592e0578dd243544cd8133dd3bd63175a0d9add1cc1"
+  "fbxSha256": "624b0e7d09d341a2b0cd97056913ef7fc17882baebad6e10488d68f5dbf8183e"
 }

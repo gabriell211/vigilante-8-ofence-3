@@ -3,6 +3,7 @@
 import hashlib
 import json
 import math
+import struct
 import sys
 from pathlib import Path
 
@@ -21,6 +22,16 @@ def require(condition, reason):
 
 def check_geometry(meta):
     parts = [p for p in bpy.context.scene.objects if p.type == "MESH"]
+    require(
+        not any(o.type in {"LIGHT", "CAMERA"} for o in bpy.context.scene.objects),
+        "Studio leaked into export",
+    )
+    allowed = (
+        {"Body"}
+        | {name + "_Geo" for name in meta["roll"]}
+        | {name.replace("Wheel_", "Axle_") + "_Geo" for name in meta["roll"]}
+    )
+    require(all(o.name in allowed for o in parts), "Unexpected geometry in export")
     count = 0
     palette = {m["name"] for m in meta["materials"]}
     require(len(palette) == len(meta["materials"]) > 1, "Invalid material names")
@@ -61,6 +72,48 @@ def check_geometry(meta):
     return count
 
 
+def check_display_file(meta, file):
+    # Validate glTF metadata before the Blender importer translates shaders.
+    data = file.read_bytes()
+    magic, version, length, chunk, tag = struct.unpack_from("<4sIII4s", data)
+    require(
+        magic == b"glTF" and version == 2 and length == len(data) and tag == b"JSON", "Invalid GLB header"
+    )
+    info = json.loads(data[20 : 20 + chunk])
+    expected = {m["name"]: m["color"][3] for m in meta["materials"] if m["color"][3] < 1}
+    baked = {
+        m["name"]: m["pbrMetallicRoughness"]["baseColorFactor"][3]
+        for m in info["materials"]
+        if m.get("alphaMode") == "BLEND"
+    }
+    require(expected and expected.keys() == baked.keys(), "Window materials missing")
+    for name, value in expected.items():
+        require(math.isclose(baked[name], value, abs_tol=1e-4), f"Opacity mismatch on {name}")
+    require(not info.get("cameras") and not info.get("animations"), "Unexpected scene data")
+    require(
+        not any("uri" in src for src in info.get("buffers", []) + info.get("images", [])),
+        "External file dependency",
+    )
+
+
+def check_scene():
+    garage = bpy.data.collections.get("03 • Garagem")
+    require(garage and any(o.type == "LIGHT" for o in garage.objects), "Garage lighting missing")
+    require(bpy.context.scene.camera in list(garage.objects), "Preview camera missing")
+    require(bpy.context.scene.camera.data.dof.use_dof, "Depth of field missing")
+    require(
+        bpy.context.scene.use_nodes and any(n.type == "GLARE" for n in bpy.context.scene.node_tree.nodes),
+        "Glare effect missing",
+    )
+    require(
+        any(
+            "Concreto" in mat.name and mat.node_tree and any(n.type == "BUMP" for n in mat.node_tree.nodes)
+            for mat in bpy.data.materials
+        ),
+        "Missing wet floor",
+    )
+
+
 def verify(base):
     meta = json.loads(base.with_suffix(".json").read_text(encoding="utf-8"))
     require(meta["id"] == "v82_" + base.name, "Unexpected vehicle id")
@@ -78,6 +131,8 @@ def verify(base):
         )
         require(all(bpy.data.objects.get(f"TMD_{i:03}") for i in source_groups), "Missing reference mesh")
         require(list(bpy.context.scene["source_groups"]) == meta["sourceGroups"], "Wrong source group list")
+        check_scene()
+        check_display_file(meta, base.with_suffix(".glb"))
         bpy.ops.wm.read_factory_settings(use_empty=True)
         require(
             bpy.ops.import_scene.gltf(filepath=str(base.with_suffix(".glb"))) == {"FINISHED"}, "Invalid GLB"
