@@ -11,7 +11,7 @@
     2.29349,
     1.86849
   ],
-  "triangles": 48224,
+  "triangles": 48208,
   "materials": [
     {
       "name": "wapiti_4wd_enamel",
@@ -276,5 +276,5 @@
     "Wheel_RL",
     "Wheel_RR"
   ],
-  "fbxSha256": "94ca0bec1afb91f892002e4ff25fdcdd8a41296a60fc609d5364afff66be1534"
+  "fbxSha256": "a7143a3777d5210ffeb01e3600a8ff3aa6e47c202c5b7a58dcc0b350def98bd8"
 }

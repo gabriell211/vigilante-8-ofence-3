@@ -11,7 +11,7 @@
     2.91737,
     2.87792
   ],
-  "triangles": 61647,
+  "triangles": 61052,
   "materials": [
     {
       "name": "xanadu_rv_enamel",
@@ -292,5 +292,5 @@
     "Wheel_RL",
     "Wheel_RR"
   ],
-  "fbxSha256": "0701f6a96b3c3c7cb502b846df347679a1b3124cf7087b7007dd7aea8de27ee5"
+  "fbxSha256": "e5fbfff534f675276a64a167c37a4c8caabb80e05fe592ab6daaa85bab32a7c4"
 }
