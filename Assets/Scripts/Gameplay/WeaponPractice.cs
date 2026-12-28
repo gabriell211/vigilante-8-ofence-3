@@ -17,6 +17,7 @@ namespace Vigilante8.Gameplay
         private readonly List<Material> materials = new();
         private Mesh courseMesh;
         public bool Compact { get; private set; }
+        public ArenaScenery Scenery { get; private set; }
         private Transform surface;
         private Collider ground;
         private readonly List<Vector3> pads = new();
@@ -34,8 +35,35 @@ namespace Vigilante8.Gameplay
             surface.SetParent(transform, false);
             Mesh mesh = null;
 #if UNITY_EDITOR
-            if (layout.HasArchivedTerrain) mesh = FindImportedSurface?.Invoke(id);
+            if (layout.HasStandaloneTerrain) mesh = FindImportedSurface?.Invoke(id);
 #endif
+            if (mesh == null) Scenery = ArenaScenery.Create(id, surface);
+            if (Scenery != null)
+            {
+                ground = Scenery.Floor;
+                Physics.SyncTransforms();
+                foreach (var spawn in Scenery.Starts)
+                {
+                    if (!ground.Raycast(new Ray(spawn + Vector3.up * 3f, Vector3.down), out var hit, 6f) ||
+                        hit.normal.y < .98f)
+                        throw new InvalidOperationException("Largada sem apoio no terreno.");
+                    pads.Add(hit.point);
+                }
+                lowerLimit = ground.bounds.min.y - 20f;
+            }
+            else PrepareLegacyOrCompact(id, layout, mesh);
+            driver = Car(cars[0], pads[0], pads[1], true);
+            for (int k = 1; k < cars.Length; ++k)
+            {
+                var opponent = Car(cars[k], pads[k], pads[0], false);
+                opponent.gameObject.AddComponent<BotVehicleInput>().target = driver.transform;
+                opponents.Add(opponent);
+            }
+            arena.Open(id, surface, Compact);
+        }
+
+        private void PrepareLegacyOrCompact(string id, V82PickupLayout layout, Mesh mesh)
+        {
             Compact = mesh == null;
             if (Compact) mesh = Course(id);
             var filter = surface.gameObject.AddComponent<MeshFilter>();
@@ -70,14 +98,6 @@ namespace Vigilante8.Gameplay
             Physics.SyncTransforms();
             lowerLimit = ground.bounds.min.y - 20f;
             FindStartingPositions(layout);
-            driver = Car(cars[0], pads[0], pads[1], true);
-            for (int k = 1; k < cars.Length; ++k)
-            {
-                var opponent = Car(cars[k], pads[k], pads[0], false);
-                opponent.gameObject.AddComponent<BotVehicleInput>().target = driver.transform;
-                opponents.Add(opponent);
-            }
-            arena.Open(id, surface, Compact);
         }
 
         private Material MaterialFor(string label, Shader shader, Color tint)

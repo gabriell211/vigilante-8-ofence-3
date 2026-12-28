@@ -42,7 +42,8 @@ class Point:
 class Layout:
     quotas: tuple[int, int, int]
     interval: int
-    has_mesh: bool
+    standalone: bool
+    embedded: bool
     points: tuple[Point, ...]
     fixed: tuple[Point, ...]
 
@@ -137,7 +138,10 @@ def extract(root: Path = ROOT) -> dict[str, Layout]:
     terrain = json.loads((root / "Assets/GameContent/LegacyTerrainV82/manifest.json").read_text())
     meshes = {row["stageId"]: row for row in terrain["terrains"]}
     if set(STAGES) - meshes.keys() != set(terrain["missingTerrainSource"]):
-        raise ValueError("Unexpected missing stage mesh")
+        raise ValueError("Unexpected standalone inventory")
+    embedded = {row["stageId"] for row in terrain["sceneOnlyTerrains"]}
+    if embedded != set(STAGES) - meshes.keys():
+        raise ValueError("Unexpected embedded inventory")
     result = {}
     for stage, (relative, expected) in sorted(STAGES.items()):
         path = source / "Levels" / relative
@@ -150,7 +154,7 @@ def extract(root: Path = ROOT) -> dict[str, Layout]:
         script, = (s for s in level.glob("*.cs") if s.stem.upper() == path.stem)
         interval = int(unique(r"FUN_34B34\(\);\s*GameManager.instance.FUN_30CB0\(this, (\d+)\);",
                               script.read_text()))
-        result[stage] = Layout(quotas, interval, stage in meshes, points, fixed)
+        result[stage] = Layout(quotas, interval, stage in meshes, stage in embedded, points, fixed)
     return result
 
 
@@ -164,7 +168,8 @@ def render(layouts: dict[str, Layout]) -> str:
     ]
     for stage, layout in layouts.items():
         limits = ", ".join(map(str, (*layout.quotas, layout.interval)))
-        lines.append(f'                ["{stage}"] = new V82PickupLayout({limits}, {str(layout.has_mesh).lower()},')
+        flags = ", ".join(str(flag).lower() for flag in (layout.standalone, layout.embedded))
+        lines.append(f'                ["{stage}"] = new V82PickupLayout({limits}, {flags},')
         for fixed, rows in ((False, layout.points), (True, layout.fixed)):
             lines.append("                    new V82PickupPoint[] {")
             for point in rows:

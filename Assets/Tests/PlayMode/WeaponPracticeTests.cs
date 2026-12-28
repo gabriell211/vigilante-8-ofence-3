@@ -13,10 +13,23 @@ namespace Vigilante8.PlayModeTests
     public sealed class WeaponPracticeTests
     {
         private GameObject root;
+#if UNITY_EDITOR
+        private System.Func<string, Mesh> previousImport;
+
+        [SetUp]
+        public void UseAuthoredScenery()
+        {
+            previousImport = WeaponPractice.FindImportedSurface;
+            WeaponPractice.FindImportedSurface = null;
+        }
+#endif
 
         [UnityTearDown]
         public IEnumerator TearDown()
         {
+#if UNITY_EDITOR
+            WeaponPractice.FindImportedSurface = previousImport;
+#endif
             if (root != null) Object.Destroy(root);
             yield return null;
         }
@@ -32,6 +45,9 @@ namespace Vigilante8.PlayModeTests
             var seen = new HashSet<string>();
             for (int i = 0; i < maps.Length; i++)
             {
+                var beforeSky = RenderSettings.skybox;
+                var beforeFog = RenderSettings.fogDensity;
+                var beforeSun = RenderSettings.sun;
                 root = new GameObject("Armament integration");
                 var selection = Enumerable.Range(0, 4).Select(j => cars[(i * 3 + j) % cars.Length]).ToArray();
                 var opponents = new List<VehicleDrive>();
@@ -52,10 +68,23 @@ namespace Vigilante8.PlayModeTests
                     seen.Add(rack.VehicleId);
                     Assert.That(rack.Arena, Is.SameAs(arena));
                 }
-                if (!layout.HasArchivedTerrain) Assert.That(session.Compact, Is.True);
+                Assert.That(session.Compact, Is.False, maps[i].id);
+                var world = session.Scenery;
+                Assert.That(world, Is.Not.Null);
+                Assert.That(world.Floor.sharedMesh.vertexCount, Is.EqualTo(66049));
+                Assert.That(world.InstanceCount, Is.GreaterThan(500));
+                Assert.That(world.Starts.Length, Is.EqualTo(4));
+                Assert.That(RenderSettings.skybox.shader.name, Is.EqualTo("V82/Horizon"));
+                var floorMaterial = world.Floor.GetComponent<MeshRenderer>().sharedMaterial;
+                Assert.That(floorMaterial.shader.name, Is.EqualTo("V82/Landscape"));
+                foreach (var socket in layout.Points.Concat(layout.FixedPoints))
+                    Assert.That(socket.TryProject(world.Floor, out _), Is.True, maps[i].id);
                 yield return new WaitForFixedUpdate();
                 Object.Destroy(root);
                 yield return null;
+                Assert.That(RenderSettings.skybox, Is.EqualTo(beforeSky));
+                Assert.That(RenderSettings.fogDensity, Is.EqualTo(beforeFog).Within(.00001f));
+                Assert.That(RenderSettings.sun, Is.EqualTo(beforeSun));
                 Assert.That(arena == null && player == null, Is.True);
             }
             Assert.That(seen.Count, Is.EqualTo(18));

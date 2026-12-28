@@ -28,7 +28,10 @@ namespace Vigilante8.Gameplay
         private readonly VisualElement[] fills = new VisualElement[4];
         private readonly VisualElement ratings, controls, arenaGroup, bay;
         private readonly Button inspect, auto, paint, previous, next, chooseArena, series;
-        private readonly Image badge, poster;
+        private readonly Image badge, poster, location;
+        private readonly Label region;
+        private readonly VisualElement preview;
+        private string locationId;
         private readonly DropdownField arena;
         private readonly ScrollView page;
         private bool inspecting;
@@ -139,6 +142,10 @@ namespace Vigilante8.Gameplay
             arenaGroup.style.display = DisplayStyle.None;
             arenaGroup.Add(selector);
             arenaGroup.Add(arena);
+            preview = Add(arenaGroup, "location");
+            location = Picture(preview, "location-image");
+            region = Text(preview, "", "tag location-label");
+            preview.style.display = DisplayStyle.None;
             arenaGroup.Add(readiness);
             arenaGroup.Add(practice);
             arenaGroup.Add(start);
@@ -233,6 +240,18 @@ namespace Vigilante8.Gameplay
             finishes.TryGetValue(currentId, out int i);
             paint.text = "PINTURA  /  " + PaintNames[i].ToUpperInvariant();
             showroom.SetPaint(Paints[i]);
+        }
+
+        public void ShowLocation(string id, string name)
+        {
+            if (locationId == id) return;
+            locationId = id;
+            string state = ArenaRoute.Region(id);
+            location.image = state == null ? null :
+                Resources.Load<Texture2D>("Scenery/Views/" + id.Substring(4));
+            preview.style.display = location.image == null ? DisplayStyle.None : DisplayStyle.Flex;
+            region.text = state == null ? "" :
+                $"{ArenaRoute.Order(id) + 1:00}   /   {name.ToUpperInvariant()}   ·   {state.ToUpperInvariant()}";
         }
 
         public void ToggleArena()

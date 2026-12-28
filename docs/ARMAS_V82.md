@@ -2,7 +2,7 @@
 
 No Unity, abra a cena de inicialização do projeto, pressione **Play** e entre em **Garagem → Escolher arena**. Selecione um veículo de **2nd Offense** e uma fase marcada como **V82**. **Treino de armas** inicia uma rodada com o FBX selecionado e outros três carros remodelados.
 
-O treino no Editor usa a malha de terreno já preparada pelo importador do projeto, quando presente. Sem a malha, o indicador **PÁTIO** identifica uma pista de treino onde os pontos da fase são redimensionados e separados para evitar sobreposição. Meteor Crater possui dados de itens e carece de malha de terreno neste acervo. O treino tem colisão de chassi simplificada, sem reproduzir a suspensão original. Os requisitos de publicação, identidade e integridade dos prefabs de combate continuam em vigor.
+As [oito arenas de treino](CENARIOS_V82.md) têm terreno e iluminação próprios. O Editor oferece uma opção de inspeção para malhas avulsas já importadas. O pátio compacto aparece somente como contingência se o cenário faltar. O chassi usa colisão simplificada. Os requisitos de publicação, identidade e integridade dos prefabs de combate continuam em vigor.
 
 ## Controles
 

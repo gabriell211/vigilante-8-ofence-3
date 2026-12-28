@@ -114,9 +114,9 @@ A heurística de alvo mais próximo **não afirma replicar o algoritmo oficial**
 
 - **18** veículos V82 têm geometria original disponível no teste. Os **13** veículos do primeiro jogo ainda dependem de mídia e migração final.
 - O terreno usa a **malha original visível**, mas um **material neutro explicitamente diagnóstico**, pois as texturas da arena ainda não foram portadas. O terreno não é substituído por geometria genérica.
-- Existem **sete** malhas nativas de terreno utilizáveis para inspeção e colisão derivada de malha. A malha de **Meteor Crater / Route 66** continua ausente; nenhuma arena está completa.
+- Existem **sete** malhas nativas de terreno utilizáveis para inspeção e colisão derivada de malha. A malha de **Meteor Crater / Route 66** está embutida na cena e fica fora do importador de arquivos avulsos. O [treino](CENARIOS_V82.md) tem oito cenários próprios.
 - Os carros usam física Unity provisória e projéteis invisíveis para diagnóstico (com estados da MGun, do Rocket/Bastion e do Missile Shell/Projectile baseados nos arquivos legados). As demais armas especiais, animações, regras completas de dano, áudios classificados por função, materiais e spawns originais **não** foram homologados.
-- A ferramenta recusa carros repetidos, pilotos duplicados, mais de três adversários e o terreno ausente. Spawns são inferidos por raycast em geometria real, não retirados de dados oficiais.
+- A ferramenta recusa carros repetidos, pilotos duplicados, mais de três adversários e o terreno sem arquivo avulso. Spawns são inferidos por raycast em geometria real, não retirados de dados oficiais.
 - A homologação real exige executar `.github/workflows/unity-editmode.yml` com licença Unity configurada. O CI normal verifica apenas sintaxe e contratos estruturais; um resultado verde não implica build do jogo.
 
 **Não publicar** a cena, os protótipos ou um pacote como versão final. O gate estrito de `WindowsReleaseBuilder.ValidateContent()` continua exigindo 31 prefabs de veículos e 19 de arenas oficiais completos.

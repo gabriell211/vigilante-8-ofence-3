@@ -26,7 +26,11 @@ namespace Vigilante8.EditorTests
             Assert.That(launch.TryGetOpeningWeapon(out _), Is.False);
 
             Assert.That(V82PickupLayout.TryGet("v82_meteor_crater", out var crater), Is.True);
-            Assert.That(crater.HasArchivedTerrain, Is.False);
+            Assert.That(crater.HasArchivedTerrain, Is.True);
+            Assert.That(crater.HasEmbeddedTerrain, Is.True);
+            Assert.That(crater.HasStandaloneTerrain, Is.False);
+            Assert.That(launch.HasStandaloneTerrain, Is.True);
+            Assert.That(launch.HasEmbeddedTerrain, Is.False);
             Assert.That(crater.TryGetOpeningWeapon(out var opening), Is.True);
             Assert.That(opening.IsGroupHead, Is.True);
             Assert.That(opening.GroupId, Is.EqualTo(256));

@@ -108,18 +108,21 @@ namespace Vigilante8.Gameplay
         public int WeaponLimit { get; }
         public int PowerupLimit { get; }
         public int WheelLimit { get; }
-        public bool HasArchivedTerrain { get; }
+        public bool HasStandaloneTerrain { get; }
+        public bool HasEmbeddedTerrain { get; }
+        public bool HasArchivedTerrain => HasStandaloneTerrain || HasEmbeddedTerrain;
         public IReadOnlyList<V82PickupPoint> Points { get; }
         public IReadOnlyList<V82PickupPoint> FixedPoints { get; }
 
         private V82PickupLayout(int weapons, int powerups, int wheels, int interval,
-            bool hasTerrain, V82PickupPoint[] points, V82PickupPoint[] fixedPoints)
+            bool standalone, bool embedded, V82PickupPoint[] points, V82PickupPoint[] fixedPoints)
         {
             WeaponLimit = weapons;
             PowerupLimit = powerups;
             WheelLimit = wheels;
             RefillIntervalTicks = interval;
-            HasArchivedTerrain = hasTerrain;
+            HasStandaloneTerrain = standalone;
+            HasEmbeddedTerrain = embedded;
             Points = Array.AsReadOnly(points);
             FixedPoints = Array.AsReadOnly(fixedPoints);
         }
