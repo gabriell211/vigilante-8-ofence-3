@@ -158,7 +158,7 @@ namespace Vigilante8.Gameplay
         }
 
         // Renderer.bounds may not have updated yet on an inactive import.
-        private static Bounds Measure(Renderer[] renderers)
+        internal static Bounds Measure(Renderer[] renderers)
         {
             Bounds result = default;
             bool first = true;

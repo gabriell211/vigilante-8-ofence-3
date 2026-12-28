@@ -29,7 +29,10 @@ namespace Vigilante8.Gameplay
         private Image showroomImage;
         private Label showroomStatus;
         private Label readinessLabel, resultsTitle, resultsDetails;
-        private Button startCombat;
+        private Button startCombat, practiceWeapons;
+        private WeaponHud weapons;
+        private GameObject battleRoot;
+        private bool practicing;
         private bool finished;
         private bool restoringSelections;
         private string matchVehicle = "";
@@ -46,7 +49,6 @@ namespace Vigilante8.Gameplay
         private Label healthLabel;
         private Label enemiesLabel;
         private Label statusLabel;
-        private readonly List<GameObject> spawned = new List<GameObject>();
         private readonly List<VehicleDrive> enemies = new List<VehicleDrive>();
         private VehicleDrive player;
         private ChaseCamera chase;
@@ -111,10 +113,11 @@ namespace Vigilante8.Gameplay
                 UpdateAvailability();
             });
 
-            var arenas = OfficialMenuSelections.Arenas(catalog);
+            var arenas = OfficialMenuSelections.Arenas(catalog)
+                .OrderBy(a => a.game == "v82" ? 0 : 1).ToArray();
             arenaIds = arenas.Select(a => a.id).ToArray();
             arenaSelector = new DropdownField("ARENA", arenas.Select(a =>
-                a.name + (a.bonus ? "   ·   BÔNUS N64" : "")).ToList(), 0);
+                (a.game == "v82" ? "V82  /  " : "V8  /  ") + a.name + (a.bonus ? "   ·   BÔNUS N64" : "")).ToList(), 0);
             StyleDropdown(arenaSelector);
             arenaSelector.RegisterValueChangedCallback(_ =>
             {
@@ -128,8 +131,9 @@ namespace Vigilante8.Gameplay
             readinessLabel = new Label();
             readinessLabel.style.whiteSpace = WhiteSpace.Normal;
             startCombat = CreateButton("ENTRAR NA ARENA  /  COMBATE ARCADE", StartMatch, true);
+            practiceWeapons = CreateButton("TREINO DE ARMAS", StartPractice, true);
             garage = new GarageSelectionView(menu, garagePage, vehicles, vehicleSelector, arenaSelector,
-                showroom, showroomImage, showroomStatus, startCombat, readinessLabel, UpdateAvailability,
+                showroom, showroomImage, showroomStatus, startCombat, practiceWeapons, readinessLabel, UpdateAvailability,
                 () => OpenCatalog(ScreenPage.Garage), () => Show(ScreenPage.Home));
         }
 
@@ -171,10 +175,41 @@ namespace Vigilante8.Gameplay
                 label.style.marginBottom = 8;
                 hud.Add(label);
             }
+            weapons = new WeaponHud(hud);
             var quit = new Button(PauseGame) { text = "PAUSAR  /  ESC" };
             Offence3MenuTheme.Action(quit, false);
             quit.style.minHeight = 37;
             hud.Add(quit);
+        }
+
+        private void StartPractice()
+        {
+            if (vehicleSelector.index < 0 || vehicleSelector.index >= vehicleIds.Length ||
+                arenaSelector.index < 0 || arenaSelector.index >= arenaIds.Length) return;
+            var chosenId = vehicleIds[vehicleSelector.index];
+            var stageId = arenaIds[arenaSelector.index];
+            if (!WeaponCatalog.Supports(chosenId) || !V82PickupLayout.TryGet(stageId, out _)) return;
+            var lineup = OfficialMenuSelections.Cars(catalog, "v82");
+            int start = Array.FindIndex(lineup, v => v.id == chosenId);
+            if (start < 0 || lineup.Length < 4) return;
+            var cars = Enumerable.Range(0, 4).Select(i => lineup[(start + i) % lineup.Length]).ToArray();
+            string label = catalog.arenas.Single(a => a.id == stageId).name;
+            CleanupMatch();
+            try
+            {
+                practicing = true;
+                battleRoot = new GameObject("Treino de armamento");
+                var session = battleRoot.AddComponent<WeaponPractice>();
+                session.Build(stageId, cars, enemies, out player);
+                BeginRound(cars[0].officialName, (session.Compact ? "PÁTIO / " : "TREINO / ") + label);
+            }
+            catch (Exception error)
+            {
+                Debug.LogException(error);
+                CleanupMatch();
+                Show(ScreenPage.Garage);
+                readinessLabel.text = "Treino indisponível. " + error.Message;
+            }
         }
 
         private void StartMatch()
@@ -195,13 +230,13 @@ namespace Vigilante8.Gameplay
                 Debug.LogError("Missing authored content: " + arena.assetId + " / " + selected.assetId);
                 return;
             }
-            arenaInstance = Instantiate(arenaAsset);
+            battleRoot = new GameObject("Combate");
+            arenaInstance = Instantiate(arenaAsset, battleRoot.transform);
             var spawns = arenaInstance.GetComponentInChildren<ArenaSpawnPoints>();
             if (spawns == null || !spawns.HasValidSpawns(4))
             {
                 Debug.LogError("Incomplete arena spawn configuration: " + arena.assetId);
-                Destroy(arenaInstance);
-                arenaInstance = null;
+                CleanupMatch();
                 return;
             }
             player = SpawnVehicle(selected, spawns.GetSpawn(0), true);
@@ -236,6 +271,33 @@ namespace Vigilante8.Gameplay
                 BackToMenu();
                 return;
             }
+            if (WeaponCatalog.Supports(selected.id) && V82PickupLayout.TryGet(arena.id, out _))
+            {
+                try
+                {
+                    var supply = battleRoot.AddComponent<WeaponArena>();
+                    supply.Register(player, selected.id, true);
+                    foreach (var opponent in enemies)
+                    {
+                        var id = opponent.GetComponent<OfficialAssetIdentity>()?.CanonicalId;
+                        if (WeaponCatalog.Supports(id)) supply.Register(opponent, id, false);
+                    }
+                    supply.Open(arena.id, arenaInstance.transform);
+                }
+                catch (Exception error)
+                {
+                    Debug.LogException(error);
+                    CleanupMatch();
+                    Show(ScreenPage.Garage);
+                    readinessLabel.text = "Falha ao preparar os pontos de armas nesta arena.";
+                    return;
+                }
+            }
+            BeginRound(selected.officialName, arena.name);
+        }
+
+        private void BeginRound(string vehicleTitle, string arenaTitle)
+        {
             chase = Camera.main != null ? Camera.main.GetComponent<ChaseCamera>() : null;
             if (chase == null)
             {
@@ -245,8 +307,11 @@ namespace Vigilante8.Gameplay
             }
             chase.target = player.transform;
             finished = false;
-            matchVehicle = selected.officialName;
-            matchArena = arena.name;
+            matchVehicle = vehicleTitle;
+            matchArena = arenaTitle;
+            chase.transform.position = player.transform.TransformPoint(chase.offset);
+            chase.transform.LookAt(player.transform.position + Vector3.up * 1.4f);
+            weapons.Draw(player.Armament);
             Time.timeScale = 1f;
             Show(ScreenPage.Playing);
         }
@@ -255,9 +320,8 @@ namespace Vigilante8.Gameplay
         {
             var asset = CatalogRepository.LoadVehiclePrefab(descriptor);
             if (asset == null) { Debug.LogError("Missing authored vehicle: " + descriptor.assetId); return null; }
-            var instance = Instantiate(asset, spawn.position, spawn.rotation);
+            var instance = Instantiate(asset, spawn.position, spawn.rotation, battleRoot.transform);
             instance.name = descriptor.name;
-            spawned.Add(instance);
             var drive = instance.GetComponent<VehicleDrive>();
             if (drive == null) { Debug.LogError("Missing VehicleDrive: " + descriptor.assetId); return null; }
             if (controlled) instance.AddComponent<PlayerVehicleInput>();
@@ -304,6 +368,7 @@ namespace Vigilante8.Gameplay
             healthLabel.text = "INTEGRIDADE   " + Mathf.RoundToInt(player.Health) +
                 " / " + Mathf.RoundToInt(player.maximumHealth);
             enemiesLabel.text = "ADVERSÁRIOS   " + alive + " / 3";
+            weapons.Draw(player.Armament);
             statusLabel.text = matchVehicle + "   /   " + matchArena;
             if (!finished && (!player.IsAlive || alive == 0))
             {
@@ -330,9 +395,13 @@ namespace Vigilante8.Gameplay
             chase = null;
             player = null;
             enemies.Clear();
-            foreach (var vehicle in spawned) if (vehicle != null) Destroy(vehicle);
-            spawned.Clear();
-            if (arenaInstance != null) Destroy(arenaInstance);
+            if (battleRoot != null)
+            {
+                battleRoot.SetActive(false);
+                Destroy(battleRoot);
+                battleRoot = null;
+            }
+            practicing = false;
             arenaInstance = null;
             finished = false;
         }
@@ -673,13 +742,17 @@ namespace Vigilante8.Gameplay
             AddHeading(panel, "W / S ou SETAS ↑ ↓     ACELERAR / RÉ", 14);
             AddHeading(panel, "A / D ou SETAS ← →     VIRAR", 14);
             AddHeading(panel, "SHIFT ESQUERDO     FREAR", 14);
-            AddHeading(panel, "ESPAÇO     DISPARAR", 14);
+            AddHeading(panel, "ESPAÇO     METRALHADORA", 14);
+            AddHeading(panel, "Q / E OU RODA DO MOUSE     TROCAR ARMA", 14);
+            AddHeading(panel, "CTRL ESQUERDO OU CLIQUE     ARMA SELECIONADA", 14);
             AddHeading(panel, "ESC     PAUSAR / RETOMAR / VOLTAR", 14);
             AddHeading(panel, "GAMEPAD", 19);
             AddHeading(panel, "GATILHOS DIREITO / ESQUERDO     ACELERAR / RÉ", 14);
             AddHeading(panel, "ANALÓGICO ESQUERDO     VIRAR", 14);
             AddHeading(panel, "BOTÃO INFERIOR     FREAR", 14);
-            AddHeading(panel, "OMBRO DIREITO     DISPARAR", 14);
+            AddHeading(panel, "OMBRO DIREITO     METRALHADORA", 14);
+            AddHeading(panel, "DIRECIONAL ← / →     TROCAR ARMA", 14);
+            AddHeading(panel, "OMBRO ESQUERDO     ARMA SELECIONADA", 14);
             AddHeading(panel, "START     PAUSAR / RETOMAR", 14);
             panel.Add(CreateButton("MENU PRINCIPAL", () => Show(ScreenPage.Home), true));
         }
@@ -726,7 +799,11 @@ namespace Vigilante8.Gameplay
             resultsDetails.style.color = Muted;
             resultsDetails.style.marginBottom = 15;
             panel.Add(resultsDetails);
-            panel.Add(CreateButton("JOGAR NOVAMENTE", StartMatch, true));
+            panel.Add(CreateButton("JOGAR NOVAMENTE", () =>
+            {
+                if (practicing) StartPractice();
+                else StartMatch();
+            }, true));
             panel.Add(CreateButton("SELECIONAR OUTRO VEÍCULO", () =>
             {
                 CleanupMatch();
@@ -882,7 +959,14 @@ namespace Vigilante8.Gameplay
                     "Modelo 3D indisponível para este carro. Nenhum veículo substituto será exibido.";
                 garage.Display(hasRealModel, request3D, showroomStatus);
             }
+            bool supportsPractice = vehicleSelector.index >= 0 && vehicleSelector.index < vehicleIds.Length &&
+                WeaponCatalog.Supports(vehicleIds[vehicleSelector.index]) &&
+                arenaSelector.index >= 0 && arenaSelector.index < arenaIds.Length &&
+                V82PickupLayout.TryGet(arenaIds[arenaSelector.index], out _);
+            practiceWeapons.style.display = supportsPractice ? DisplayStyle.Flex : DisplayStyle.None;
             bool available = IsMatchAvailable(out string reason);
+            if (supportsPractice)
+                reason += "  O treino usa os pontos da fase no terreno já importado ou num pátio compacto.";
             readinessLabel.text = reason;
             Offence3MenuTheme.Emphasize(readinessLabel, available);
             startCombat.SetEnabled(available);

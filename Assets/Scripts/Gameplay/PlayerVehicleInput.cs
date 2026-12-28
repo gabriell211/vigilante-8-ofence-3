@@ -11,10 +11,22 @@ namespace Vigilante8.Gameplay
 
         private void Update()
         {
-            if (!vehicle.IsAlive) return;
+            if (!vehicle.IsAlive || Time.timeScale <= 0f) return;
             float gas = 0f, steer = 0f, brake = 0f;
             bool fire = false;
+            var rack = vehicle.Armament;
             Keyboard keyboard = Keyboard.current;
+            if (rack != null)
+            {
+                var pad = Gamepad.current;
+                var mouse = Mouse.current;
+                if (keyboard?.qKey.wasPressedThisFrame == true || pad?.dpad.left.wasPressedThisFrame == true ||
+                    mouse?.scroll.ReadValue().y > 0f) rack.Cycle(-1);
+                else if (keyboard?.eKey.wasPressedThisFrame == true || pad?.dpad.right.wasPressedThisFrame == true ||
+                    mouse?.scroll.ReadValue().y < 0f) rack.Cycle(1);
+                if (keyboard?.leftCtrlKey.isPressed == true || mouse?.leftButton.isPressed == true ||
+                    pad?.leftShoulder.isPressed == true) rack.FireSelected();
+            }
             if (keyboard != null)
             {
                 if (keyboard.wKey.isPressed || keyboard.upArrowKey.isPressed) gas += 1f;
@@ -24,27 +36,25 @@ namespace Vigilante8.Gameplay
                 brake = keyboard.leftShiftKey.isPressed ? 1f : 0f;
                 fire = keyboard.spaceKey.isPressed;
 #if UNITY_EDITOR
-                // Only the genuine original-source test car can use this
-                // diagnostic Rocket/Bastion state; the final game needs its
-                // own certified weapon inventory and binding.
-                if (keyboard.eKey.wasPressedThisFrame)
+                // Legacy launch diagnostics cannot bypass the live pickup inventory.
+                if (rack == null && keyboard.eKey.wasPressedThisFrame)
                     GetComponent<OriginalBastionRocketLauncher>()?.TryLaunch();
-                if (keyboard.qKey.wasPressedThisFrame)
+                if (rack == null && keyboard.qKey.wasPressedThisFrame)
                     GetComponent<OriginalMissileSourceLauncher>()?.TryLaunch();
-                if (keyboard.rKey.wasPressedThisFrame)
+                if (rack == null && keyboard.rKey.wasPressedThisFrame)
                     GetComponent<OriginalMineSourceLauncher>()?.TryDeploy();
-                if (keyboard.tKey.wasPressedThisFrame)
+                if (rack == null && keyboard.tKey.wasPressedThisFrame)
                     GetComponent<OriginalMineSourceLauncher>()?.TryDeployVariant(
                         OriginalSpecialMineSourceBehavior.SourceVariant.Bearhug);
-                if (keyboard.gKey.wasPressedThisFrame)
+                if (rack == null && keyboard.gKey.wasPressedThisFrame)
                     GetComponent<OriginalMineSourceLauncher>()?.TryDeployVariant(
                         OriginalSpecialMineSourceBehavior.SourceVariant.Hovermine);
-                if (keyboard.vKey.wasPressedThisFrame)
+                if (rack == null && keyboard.vKey.wasPressedThisFrame)
                     GetComponent<OriginalMineSourceLauncher>()?.TryDeployVariant(
                         OriginalSpecialMineSourceBehavior.SourceVariant.CactusPatch);
-                if (keyboard.yKey.wasPressedThisFrame)
+                if (rack == null && keyboard.yKey.wasPressedThisFrame)
                     GetComponent<OriginalRoadRunnerSourceLauncher>()?.TryLaunch();
-                if (keyboard.hKey.wasPressedThisFrame)
+                if (rack == null && keyboard.hKey.wasPressedThisFrame)
                     GetComponent<OriginalMissileSourceLauncher>()?.TryLaunchHalo();
 #endif
             }
@@ -60,15 +70,15 @@ namespace Vigilante8.Gameplay
                 brake = Mathf.Max(brake, gamepad.buttonSouth.isPressed ? 1f : 0f);
                 fire |= gamepad.rightShoulder.isPressed;
 #if UNITY_EDITOR
-                if (gamepad.leftShoulder.wasPressedThisFrame)
+                if (rack == null && gamepad.leftShoulder.wasPressedThisFrame)
                     GetComponent<OriginalBastionRocketLauncher>()?.TryLaunch();
-                if (gamepad.dpad.up.wasPressedThisFrame)
+                if (rack == null && gamepad.dpad.up.wasPressedThisFrame)
                     GetComponent<OriginalMissileSourceLauncher>()?.TryLaunch();
-                if (gamepad.dpad.down.wasPressedThisFrame)
+                if (rack == null && gamepad.dpad.down.wasPressedThisFrame)
                     GetComponent<OriginalMineSourceLauncher>()?.TryDeploy();
-                if (gamepad.buttonWest.wasPressedThisFrame)
+                if (rack == null && gamepad.buttonWest.wasPressedThisFrame)
                     GetComponent<OriginalRoadRunnerSourceLauncher>()?.TryLaunch();
-                if (gamepad.dpad.right.wasPressedThisFrame)
+                if (rack == null && gamepad.dpad.right.wasPressedThisFrame)
                     GetComponent<OriginalMissileSourceLauncher>()?.TryLaunchHalo();
 #endif
             }

@@ -46,7 +46,7 @@ namespace Vigilante8.Gameplay
 
         internal GarageSelectionView(VisualElement menu, ScrollView page, VehicleEntry[] vehicles,
             DropdownField selector, DropdownField arena, Offence3VehicleShowroom showroom,
-            Image live, Label status, Button start, Label readiness, Action refresh, Action catalog, Action back)
+            Image live, Label status, Button start, Button practice, Label readiness, Action refresh, Action catalog, Action back)
         {
             this.page = page;
             this.arena = arena;
@@ -140,6 +140,7 @@ namespace Vigilante8.Gameplay
             arenaGroup.Add(selector);
             arenaGroup.Add(arena);
             arenaGroup.Add(readiness);
+            arenaGroup.Add(practice);
             arenaGroup.Add(start);
             // A dropdown creates its own popup outside this subtree. Escape there
             // should dismiss only that popup, leaving the choice panel open.

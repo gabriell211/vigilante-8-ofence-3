@@ -12,7 +12,8 @@
 | Código de combate | Direção arcade, tiros, dano, câmera, inimigos IA, controles e seleção dinâmica |
 | Pipeline Windows | Gerador de cena, validação de prefabs e empacotamento IL2CPP/ZIP/SHA-256 |
 | Modelos, texturas e arenas reais | **Acervo Unity original importado** para `LegacySources/Vigilante2Unity/Assets`: veículos, prefabs, texturas, áudios e cenas do 2nd Offense. **Migração para prefabs ativos Unity 6.6 ainda pendente** |
-| Áudio, armas especiais e campanhas | Pendentes de implementação e homologação |
+| [Treino de armas V82](docs/ARMAS_V82.md) | Coleta, inventário e 18 especiais na garagem e no combate compatível. Validação em PlayMode pendente |
+| Áudio e campanhas | Pendentes de implementação e homologação |
 | Build executável | **Ainda não compilado/homologado no Unity** |
 
 **Acervo original do Vigilante2Unity completo no repositório, 0 prefabs jogáveis Unity 6.6 homologados.** Além dos dois FBX de referência, agora há a árvore original completa do projeto Unity 2020 (scripts, texturas, armas, áudio, cenas e prefabs). Os arquivos foram preservados fora da pasta ativa `Assets/` para não introduzir erros de compilação no projeto Unity 6.6. Os recursos referenciados por caminhos legados devem ser associados na migração. **Catálogo ≠ asset integrado.** Os nomes e relações de veículos estão cadastrados; isso ainda não coloca suas malhas e texturas dentro do jogo. O script `python3 scripts/audit_content.py` informa exatamente quantos prefabs estão materialmente presentes. Não será publicada uma release com modelos fictícios ou arquivos inexistentes.
