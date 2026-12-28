@@ -3,6 +3,8 @@
 Este projeto **não cria novas missões**. O objetivo de Quest é preservar as
 campanhas reais dos jogos, alterando **somente a apresentação textual para PT-BR**.
 
+O [seletor de arena](CENARIOS_V82.md) pode abrir uma prévia de treino a partir de um registro de rota V82 validado, sem alterar o progresso da campanha.
+
 ## Evidência já disponível
 
 O acervo preservado em

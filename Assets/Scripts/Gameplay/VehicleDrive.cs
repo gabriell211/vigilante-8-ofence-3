@@ -31,6 +31,22 @@ namespace Vigilante8.Gameplay
         public bool IsAlive => Health > 0f;
         public bool HasWeapon => muzzle != null && projectilePrefab != null;
         internal VehicleArmament Armament { get; set; }
+        internal ArenaDestruction AirAssist { get; set; }
+
+        internal void Repair(float points)
+        {
+            if (IsAlive && points > 0f && !float.IsInfinity(points) && Health < maximumHealth)
+                Health = Mathf.Min(maximumHealth, Health + points);
+        }
+
+        internal void SeaThrust()
+        {
+            // The water plane already supports the chassis. Assist propulsion only.
+            if (brake > .01f || throttle == 0f || !IsAlive || body.isKinematic) return;
+            float speed = Vector3.Dot(body.linearVelocity, transform.forward) * Mathf.Sign(throttle);
+            if (speed < (throttle > 0 ? maximumSpeed : reverseSpeed))
+                body.AddForce(transform.forward * (throttle * acceleration * .35f), ForceMode.Acceleration);
+        }
         private Rigidbody body;
         private float throttle;
         private float steer;
@@ -177,7 +193,8 @@ namespace Vigilante8.Gameplay
             if (!IsAlive) return;
             bool grounded = Physics.Raycast(transform.position + Vector3.up * 0.4f,
                 Vector3.down, out _, 2.6f, groundLayers, QueryTriggerInteraction.Ignore);
-            if (grounded)
+            if (grounded || (AirAssist != null && AirAssist.isActiveAndEnabled &&
+                             transform.IsChildOf(AirAssist.transform)))
             {
                 Vector3 localVelocity = transform.InverseTransformDirection(body.linearVelocity);
                 float limit = throttle >= 0f ? maximumSpeed : reverseSpeed;
@@ -226,6 +243,21 @@ namespace Vigilante8.Gameplay
 #endif
                 shot.Launch(this, muzzle.forward);
             }
+        }
+
+        private void OnCollisionEnter(Collision collision)
+        {
+            if (!IsAlive || collision.contactCount == 0 || collision.collider.attachedRigidbody != null) return;
+            var obstacle = collision.collider.GetComponentInParent<ArenaBreakable>();
+            if (obstacle == null || !obstacle.IsDestructible) return;
+            var arena = obstacle.GetComponentInParent<ArenaDestruction>();
+            if (arena == null || !transform.IsChildOf(arena.transform)) return;
+            var contact = collision.GetContact(0);
+            // Only the normal component carries impact energy. Ignore grazing a rail
+            // and landing on flat decks. The practice car uses SI units.
+            float speed = Mathf.Abs(Vector3.Dot(contact.normal, collision.relativeVelocity));
+            int damage = ArenaDamageRules.Impact(speed, contact.normal.y, body.mass);
+            if (damage > 0) obstacle.ApplyDamage(damage, contact.point);
         }
 
         public void TakeDamage(float damage) => TakeDamage(damage, null);

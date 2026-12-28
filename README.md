@@ -12,6 +12,7 @@
 | Código de combate | Direção arcade, tiros, dano, câmera, inimigos IA, controles e seleção dinâmica |
 | Pipeline Windows | Gerador de cena, validação de prefabs e empacotamento IL2CPP/ZIP/SHA-256 |
 | Modelos, texturas e arenas reais | **Acervo Unity original importado** para `LegacySources/Vigilante2Unity/Assets`: veículos, prefabs, texturas, áudios e cenas do 2nd Offense. **Migração para prefabs ativos Unity 6.6 ainda pendente** |
+| [Oito mapas V82](docs/CENARIOS_V82.md) | Geometria de origem, vias, objetos e detalhes do Blender no treino. Teste no Editor pendente |
 | [Treino de armas V82](docs/ARMAS_V82.md) | Coleta, inventário e 18 especiais na garagem e no combate compatível. Validação em PlayMode pendente |
 | Áudio e campanhas | Pendentes de implementação e homologação |
 | Build executável | **Ainda não compilado/homologado no Unity** |

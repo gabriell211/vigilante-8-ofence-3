@@ -41,7 +41,8 @@ class PickupLayoutTests(unittest.TestCase):
                               sum(p.weapons == 0x80 for p in layout.fixed),
                               *layout.quotas), EXPECTED[stage], stage)
             self.assertEqual(layout.interval, 240)
-            self.assertEqual(layout.has_mesh, stage != "v82_meteor_crater")
+            self.assertEqual(layout.standalone, stage != "v82_meteor_crater")
+            self.assertEqual(layout.embedded, stage == "v82_meteor_crater")
 
     def test_masks_agree_with_each_archived_weapon_tag(self):
         text = (ROOT / src.ARCHIVE / "Scripts/Pickup.cs").read_text()

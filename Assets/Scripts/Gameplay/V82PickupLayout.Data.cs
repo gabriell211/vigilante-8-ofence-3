@@ -9,7 +9,7 @@ namespace Vigilante8.Gameplay
         private static readonly Dictionary<string, V82PickupLayout> Stages =
             new Dictionary<string, V82PickupLayout>(StringComparer.Ordinal)
             {
-                ["v82_alaskan_pipeline"] = new V82PickupLayout(10, 8, 10, 240, true,
+                ["v82_alaskan_pipeline"] = new V82PickupLayout(10, 8, 10, 240, true, false,
                     new V82PickupPoint[] {
                         new V82PickupPoint(321, 83822176, -3002163, 67305880, 0x0100, 0x00, 0, -3072, 0),
                         new V82PickupPoint(121, 84640360, -2938880, 66626560, 0x0100, 0x00, 0, -3072, 0),
@@ -83,7 +83,7 @@ namespace Vigilante8.Gameplay
                         new V82PickupPoint(310, 81258080, -3015680, 65461456, 0x0001, 0x00, 0, -3072, 0, fixedItem: true),
                         new V82PickupPoint(286, 83101488, -2803598, 74907648, 0x0040, 0x80, 0, -3072, 0, fixedItem: true),
                     }),
-                ["v82_ghastly_bayou"] = new V82PickupLayout(10, 6, 7, 240, true,
+                ["v82_ghastly_bayou"] = new V82PickupLayout(10, 6, 7, 240, true, false,
                     new V82PickupPoint[] {
                         new V82PickupPoint(256, 54466196, -3112393, 82557232, 0x0100, 0x00),
                         new V82PickupPoint(272, 58165660, -2988646, 82375680, 0xfc00, 0x7e, -43, 0, -64),
@@ -175,7 +175,7 @@ namespace Vigilante8.Gameplay
                         new V82PickupPoint(302, 62337568, -2969864, 82244888, 0x0001, 0x00, -9, 0, -107, fixedItem: true),
                         new V82PickupPoint(303, 61180008, -2942976, 86525584, 0x0001, 0x00, fixedItem: true),
                     }),
-                ["v82_launch_site"] = new V82PickupLayout(8, 5, 8, 240, true,
+                ["v82_launch_site"] = new V82PickupLayout(8, 5, 8, 240, true, false,
                     new V82PickupPoint[] {
                         new V82PickupPoint(205, 61571940, -2897920, 86871384, 0x0100, 0x00),
                         new V82PickupPoint(300, 59113660, -2850816, 85662576, 0xfc00, 0x7e),
@@ -262,7 +262,7 @@ namespace Vigilante8.Gameplay
                         new V82PickupPoint(119, 59180428, -2838528, 86081512, 0x0001, 0x00, fixedItem: true),
                         new V82PickupPoint(120, 55985096, -2883041, 82541360, 0x0001, 0x00, fixedItem: true),
                     }),
-                ["v82_meteor_crater"] = new V82PickupLayout(11, 7, 3, 240, false,
+                ["v82_meteor_crater"] = new V82PickupLayout(11, 7, 3, 240, false, true,
                     new V82PickupPoint[] {
                         new V82PickupPoint(256, 63343768, -2902016, 83485344, 0xfc00, 0x7e),
                         new V82PickupPoint(272, 62318796, -2902016, 84466888, 0x001d, 0x00, 0, 726, 0),
@@ -318,7 +318,7 @@ namespace Vigilante8.Gameplay
                         new V82PickupPoint(294, 63639168, -2574590, 85070168, 0x0001, 0x00, 0, 726, 0, fixedItem: true),
                         new V82PickupPoint(295, 56233576, -2552283, 84722888, 0x0040, 0x80, 0, 726, 0, fixedItem: true),
                     }),
-                ["v82_nuclear_plant"] = new V82PickupLayout(10, 6, 3, 240, true,
+                ["v82_nuclear_plant"] = new V82PickupLayout(10, 6, 3, 240, true, false,
                     new V82PickupPoint[] {
                         new V82PickupPoint(202, 60422760, -2658304, 84341560, 0xfc00, 0x7e, 0, -8, 0),
                         new V82PickupPoint(203, 56492144, -2658304, 84351072, 0xfc00, 0x7e),
@@ -380,7 +380,7 @@ namespace Vigilante8.Gameplay
                         new V82PickupPoint(241, 57410652, -2727265, 82869000, 0x0001, 0x00, 0, -6, 0, fixedItem: true),
                         new V82PickupPoint(242, 57408920, -2729369, 83981312, 0x0040, 0x80, fixedItem: true),
                     }),
-                ["v82_pacific_harbor"] = new V82PickupLayout(10, 6, 8, 240, true,
+                ["v82_pacific_harbor"] = new V82PickupLayout(10, 6, 8, 240, true, false,
                     new V82PickupPoint[] {
                         new V82PickupPoint(256, 55191756, -2892185, 88933992, 0xfc00, 0x7e, -52, 0, 57),
                         new V82PickupPoint(257, 55116848, -2768896, 87293448, 0xfc00, 0x7e),
@@ -471,7 +471,7 @@ namespace Vigilante8.Gameplay
                         new V82PickupPoint(308, 56364848, -2557952, 84506832, 0x0040, 0x80, fixedItem: true),
                         new V82PickupPoint(312, 60095648, -3008045, 82769616, 0x0001, 0x00, -25, 0, 38, fixedItem: true),
                     }),
-                ["v82_steel_mill"] = new V82PickupLayout(10, 6, 3, 240, true,
+                ["v82_steel_mill"] = new V82PickupLayout(10, 6, 3, 240, true, false,
                     new V82PickupPoint[] {
                         new V82PickupPoint(256, 60751868, -3014656, 92996808, 0xfc00, 0x7e),
                         new V82PickupPoint(259, 61536664, -2840576, 92601960, 0xfc1d, 0x7e),
@@ -536,7 +536,7 @@ namespace Vigilante8.Gameplay
                         new V82PickupPoint(279, 65078064, -3080192, 92011112, 0x0001, 0x00, fixedItem: true),
                         new V82PickupPoint(285, 57013076, -3010761, 94758608, 0x0001, 0x00, fixedItem: true),
                     }),
-                ["v82_winter_games"] = new V82PickupLayout(10, 7, 4, 240, true,
+                ["v82_winter_games"] = new V82PickupLayout(10, 7, 4, 240, true, false,
                     new V82PickupPoint[] {
                         new V82PickupPoint(256, 58427520, -2775869, 82548808, 0xfc00, 0x7e),
                         new V82PickupPoint(275, 59047524, -2364006, 85956400, 0x001d, 0x00),

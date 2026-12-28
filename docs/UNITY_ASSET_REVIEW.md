@@ -87,8 +87,8 @@ Importa sete arquivos Geo.asset originais, preservando SHA Git, bytes e GUIDs. G
 prefabs em Assets/GameContent/PreviewTerrainV82 e a galeria de inspeção em
 Assets/Scenes/OriginalTerrainReview.unity. A etapa exige execução real no Editor.
 Não são fases completas: faltam posicionamento de objetos, materiais PS1,
-colisões, scripts e pontos de spawn. O terreno de Meteor Crater não foi
-identificado e não é substituído por um modelo genérico.
+colisões, scripts e pontos de spawn. A malha de Meteor Crater está embutida em
+ROUTE66.unity. A [auditoria e o treino](CENARIOS_V82.md) distinguem a cena dos arquivos avulsos.
 
 ## Playtest de carros reais em terreno original (somente desenvolvimento)
 

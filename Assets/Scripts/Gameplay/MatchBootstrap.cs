@@ -114,7 +114,7 @@ namespace Vigilante8.Gameplay
             });
 
             var arenas = OfficialMenuSelections.Arenas(catalog)
-                .OrderBy(a => a.game == "v82" ? 0 : 1).ToArray();
+                .OrderBy(a => ArenaRoute.Order(a.id)).ToArray();
             arenaIds = arenas.Select(a => a.id).ToArray();
             arenaSelector = new DropdownField("ARENA", arenas.Select(a =>
                 (a.game == "v82" ? "V82  /  " : "V8  /  ") + a.name + (a.bonus ? "   ·   BÔNUS N64" : "")).ToList(), 0);
@@ -305,6 +305,8 @@ namespace Vigilante8.Gameplay
                 BackToMenu();
                 return;
             }
+            chase.AvoidScenery = practicing && battleRoot != null &&
+                battleRoot.GetComponent<WeaponPractice>()?.Scenery != null;
             chase.target = player.transform;
             finished = false;
             matchVehicle = vehicleTitle;
@@ -391,7 +393,11 @@ namespace Vigilante8.Gameplay
         private void CleanupMatch()
         {
             Time.timeScale = 1f;
-            if (chase != null) chase.target = null;
+            if (chase != null)
+            {
+                chase.target = null;
+                chase.AvoidScenery = false;
+            }
             chase = null;
             player = null;
             enemies.Clear();
@@ -582,6 +588,13 @@ namespace Vigilante8.Gameplay
                     row.style.borderBottomWidth = 1;
                     row.style.borderBottomColor = Offence3MenuTheme.Raised;
                     group.Add(row);
+                    if (ArenaRoute.TryPreview(campaign, i, out var carId, out var locationId))
+                    {
+                        var location = catalog.arenas.FirstOrDefault(a => a.id == locationId);
+                        if (location == null || Array.IndexOf(vehicleIds, carId) < 0) continue;
+                        group.Add(CreateButton("VER ARENA DE TREINO  /  " + location.name,
+                            () => SelectArenaFromCatalog(locationId, carId)));
+                    }
                 }
             }
             var info = new Label(
@@ -655,7 +668,8 @@ namespace Vigilante8.Gameplay
                 case 1:
                     foreach (ArenaEntry arena in OfficialMenuSelections.Arenas(catalog, game))
                     {
-                        string status = IsArenaReady(arena) ? "DISPONÍVEL" : "MIGRAÇÃO PENDENTE";
+                        string status = IsArenaReady(arena) ? "DISPONÍVEL" :
+                            V82PickupLayout.TryGet(arena.id, out _) ? "TREINO DE ARMAS" : "MIGRAÇÃO PENDENTE";
                         catalogEntries.Add(CreateButton(arena.name +
                             (arena.bonus ? "   /   EXCLUSIVA N64" : "") +
                             "   /   " + status, () => SelectArenaFromCatalog(arena.id)));
@@ -682,16 +696,24 @@ namespace Vigilante8.Gameplay
             Show(ScreenPage.Garage);
         }
 
-        private void SelectArenaFromCatalog(string officialArenaId)
+        private void SelectArenaFromCatalog(string officialArenaId, string campaignCar = null)
         {
             int index = Array.IndexOf(arenaIds, officialArenaId);
             if (index < 0) throw new InvalidOperationException("Arena não encontrada no catálogo oficial");
+            int car = campaignCar == null ? -1 : Array.IndexOf(vehicleIds, campaignCar);
+            if (campaignCar != null && car < 0) return;
             bool previous = restoringSelections;
             restoringSelections = true;
-            try { arenaSelector.index = index; }
+            try
+            {
+                if (car >= 0) vehicleSelector.index = car;
+                arenaSelector.index = index;
+            }
             finally { restoringSelections = previous; }
-            SaveOfficialChoice(GameMenuSettings.ArenaKey, arenaIds, index);
+            // A visit from the mission archive must not overwrite free-play choices.
+            if (campaignCar == null) SaveOfficialChoice(GameMenuSettings.ArenaKey, arenaIds, index);
             Show(ScreenPage.Garage);
+            if (!garage.PickingArena) garage.ToggleArena();
         }
 
         private void BuildOptionsMenu()
@@ -963,10 +985,16 @@ namespace Vigilante8.Gameplay
                 WeaponCatalog.Supports(vehicleIds[vehicleSelector.index]) &&
                 arenaSelector.index >= 0 && arenaSelector.index < arenaIds.Length &&
                 V82PickupLayout.TryGet(arenaIds[arenaSelector.index], out _);
+            if (garage != null && activePage == ScreenPage.Garage)
+            {
+                string location = arenaSelector.index >= 0 && arenaSelector.index < arenaIds.Length ?
+                    arenaIds[arenaSelector.index] : null;
+                garage.ShowLocation(location, catalog.arenas.FirstOrDefault(a => a.id == location)?.name ?? "");
+            }
             practiceWeapons.style.display = supportsPractice ? DisplayStyle.Flex : DisplayStyle.None;
             bool available = IsMatchAvailable(out string reason);
             if (supportsPractice)
-                reason += "  O treino usa os pontos da fase no terreno já importado ou num pátio compacto.";
+                reason += "  O treino usa quatro carros e os pontos de coleta do mapa selecionado.";
             readinessLabel.text = reason;
             Offence3MenuTheme.Emphasize(readinessLabel, available);
             startCombat.SetEnabled(available);

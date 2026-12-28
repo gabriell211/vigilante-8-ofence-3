@@ -108,18 +108,21 @@ namespace Vigilante8.Gameplay
         public int WeaponLimit { get; }
         public int PowerupLimit { get; }
         public int WheelLimit { get; }
-        public bool HasArchivedTerrain { get; }
+        public bool HasStandaloneTerrain { get; }
+        public bool HasEmbeddedTerrain { get; }
+        public bool HasArchivedTerrain => HasStandaloneTerrain || HasEmbeddedTerrain;
         public IReadOnlyList<V82PickupPoint> Points { get; }
         public IReadOnlyList<V82PickupPoint> FixedPoints { get; }
 
         private V82PickupLayout(int weapons, int powerups, int wheels, int interval,
-            bool hasTerrain, V82PickupPoint[] points, V82PickupPoint[] fixedPoints)
+            bool standalone, bool embedded, V82PickupPoint[] points, V82PickupPoint[] fixedPoints)
         {
             WeaponLimit = weapons;
             PowerupLimit = powerups;
             WheelLimit = wheels;
             RefillIntervalTicks = interval;
-            HasArchivedTerrain = hasTerrain;
+            HasStandaloneTerrain = standalone;
+            HasEmbeddedTerrain = embedded;
             Points = Array.AsReadOnly(points);
             FixedPoints = Array.AsReadOnly(fixedPoints);
         }
@@ -128,6 +131,22 @@ namespace Vigilante8.Gameplay
         {
             layout = null;
             return !string.IsNullOrEmpty(stageId) && Stages.TryGetValue(stageId, out layout);
+        }
+
+        /// <summary>Find the authored locked group, never an alternative or fixed item.</summary>
+        public bool TryGetLockedHead(int objectId, out V82PickupPoint point)
+        {
+            for (int i = 0; i < Points.Count; i++)
+            {
+                var candidate = Points[i];
+                if (candidate.GroupId == objectId && candidate.IsGroupHead && candidate.InitiallyBlocked)
+                {
+                    point = candidate;
+                    return true;
+                }
+            }
+            point = default;
+            return false;
         }
 
         /// <summary>Only the head of group 256 is tried before normal replenishment.</summary>

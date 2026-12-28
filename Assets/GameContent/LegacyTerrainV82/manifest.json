@@ -2,10 +2,26 @@
   "schemaVersion": 1,
   "sourceRevision": "d20883df0d5da3ba517142fb4d486db1f5e673fb",
   "status": "original_native_unity_terrain_meshes_inspection_only",
+  "terrainFileScope": "standalone_geo_asset",
   "availableTerrainMeshes": 7,
   "expectedV82Arenas": 8,
   "missingTerrainSource": [
     "v82_meteor_crater"
+  ],
+  "sceneOnlyTerrains": [
+    {
+      "stageId": "v82_meteor_crater",
+      "sourceScenePath": "LegacySources/Vigilante2Unity/Assets/Levels/Route66/ROUTE66.unity",
+      "terrainFileId": 1267285631,
+      "meshFilterFileId": 1267285633,
+      "meshFileId": 1835062423,
+      "vertexCount": 98304,
+      "indexCount": 147456,
+      "triangleCount": 49152,
+      "isCompleteArena": false,
+      "collisionApproved": false,
+      "spawnPointsApproved": false
+    }
   ],
   "terrains": [
     {
