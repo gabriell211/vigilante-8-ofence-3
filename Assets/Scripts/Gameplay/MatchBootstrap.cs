@@ -24,7 +24,7 @@ namespace Vigilante8.Gameplay
         private VisualElement catalogEntries;
         private DropdownField catalogCategory;
         private DropdownField catalogOrigin;
-        private Label garageSummary;
+        private GarageSelectionView garage;
         private Offence3VehicleShowroom showroom;
         private Image showroomImage;
         private Label showroomStatus;
@@ -40,7 +40,6 @@ namespace Vigilante8.Gameplay
         private static readonly Color Muted = Offence3MenuTheme.Subtle;
         private GameCatalog catalog;
         private VisualElement root;
-        private VisualElement menu;
         private VisualElement hud;
         private DropdownField vehicleSelector;
         private DropdownField arenaSelector;
@@ -87,40 +86,24 @@ namespace Vigilante8.Gameplay
 
         private void BuildMenu()
         {
-            menu = new VisualElement();
-            menu.style.width = Length.Percent(94);
-            menu.style.maxWidth = 790;
-            menu.style.minWidth = 0;
-            menu.style.alignSelf = Align.Center;
-            menu.style.marginTop = 24;
-            menu.style.marginBottom = 30;
-            menu.style.paddingLeft = 24;
-            menu.style.paddingRight = 24;
-            menu.style.paddingTop = 24;
-            menu.style.paddingBottom = 24;
-            Offence3MenuTheme.Card(menu);
+            var menu = new VisualElement();
             garagePage = new ScrollView(ScrollViewMode.Vertical);
+            garagePage.name = "garage-page";
             garagePage.style.flexGrow = 1;
+            garagePage.style.backgroundColor = new Color32(10, 16, 23, 255);
             root.Add(garagePage);
             garagePage.Add(menu);
-            Offence3MenuTheme.AddHazardStripe(menu);
-            Offence3MenuTheme.AddIdentity(menu);
-            AddHeading(menu, "ESCOLHA SEU CARRO", 22);
 
-            var garageHint = new Label("31 CARROS OFICIAIS  /  VIGILANTE 8 + 2ND OFFENSE  /  PILOTO VINCULADO AUTOMATICAMENTE");
-            garageHint.style.color = Muted;
-            garageHint.style.whiteSpace = WhiteSpace.Normal;
-            garageHint.style.marginBottom = 12;
-            menu.Add(garageHint);
-
-            var vehicles = OfficialMenuSelections.Cars(catalog);
+            // Start the V82 collection on the Thunderbolt unless a saved choice exists.
+            var vehicles = OfficialMenuSelections.Cars(catalog)
+                .OrderBy(v => v.id == "v82_thunderbolt" ? 0 : v.game == "v82" ? 1 : 2)
+                .ToArray();
             vehicleIds = vehicles.Select(v => v.id).ToArray();
             vehicleSelector = new DropdownField("CARRO", vehicles.Select(v =>
                 v.officialName + "   /   " +
                 (OfficialMenuSelections.PilotForCar(catalog, v)?.name ?? "PILOTO INDISPONÍVEL") +
                 "   /   " + (v.game == "v82" ? "2ND OFFENSE" : "V8")).ToList(), 0);
             StyleDropdown(vehicleSelector);
-            menu.Add(vehicleSelector);
             vehicleSelector.RegisterValueChangedCallback(_ =>
             {
                 if (restoringSelections) return;
@@ -133,7 +116,6 @@ namespace Vigilante8.Gameplay
             arenaSelector = new DropdownField("ARENA", arenas.Select(a =>
                 a.name + (a.bonus ? "   ·   BÔNUS N64" : "")).ToList(), 0);
             StyleDropdown(arenaSelector);
-            menu.Add(arenaSelector);
             arenaSelector.RegisterValueChangedCallback(_ =>
             {
                 if (restoringSelections) return;
@@ -141,59 +123,14 @@ namespace Vigilante8.Gameplay
                 UpdateAvailability();
             });
 
-            var detailsTitle = new Label("DOSSIÊ DO COMBATENTE");
-            detailsTitle.style.fontSize = 15;
-            detailsTitle.style.color = Offence3MenuTheme.ElectricBlue;
-            detailsTitle.style.unityFontStyleAndWeight = FontStyle.Bold;
-            detailsTitle.style.marginTop = 10;
-            menu.Add(detailsTitle);
-            garageSummary = new Label();
-            garageSummary.style.color = Muted;
-            garageSummary.style.whiteSpace = WhiteSpace.Normal;
-            garageSummary.style.marginTop = 7;
-            garageSummary.style.marginBottom = 8;
-            menu.Add(garageSummary);
-
-            var showroomCard = Offence3MenuTheme.ContentPanel();
-            showroomCard.name = "original-vehicle-3d-showroom";
-            menu.Add(showroomCard);
-            var showroomTitle = new Label("VEÍCULO OFICIAL  /  VISUALIZAÇÃO 3D");
-            showroomTitle.style.color = Offence3MenuTheme.Gold;
-            showroomTitle.style.fontSize = 14;
-            showroomTitle.style.unityFontStyleAndWeight = FontStyle.Bold;
-            showroomCard.Add(showroomTitle);
-            showroomImage = new Image
-            {
-                image = showroom.Texture,
-                scaleMode = ScaleMode.ScaleToFit
-            };
-            showroomImage.style.width = Length.Percent(100);
-            showroomImage.style.height = 275;
-            showroomImage.style.marginTop = 12;
-            showroomImage.style.marginBottom = 12;
-            showroomCard.Add(showroomImage);
-            showroomStatus = new Label("Modelo original ainda não homologado para exibição em tempo real.");
-            showroomStatus.style.color = Muted;
-            showroomStatus.style.fontSize = 13;
-            showroomStatus.style.whiteSpace = WhiteSpace.Normal;
-            showroomCard.Add(showroomStatus);
-
+            showroomImage = new Image { image = showroom.Texture, scaleMode = ScaleMode.ScaleToFit };
+            showroomStatus = new Label();
             readinessLabel = new Label();
-            readinessLabel.style.color = new Color(1f, 0.72f, 0.42f);
             readinessLabel.style.whiteSpace = WhiteSpace.Normal;
-            readinessLabel.style.marginTop = 15;
-            menu.Add(readinessLabel);
             startCombat = CreateButton("ENTRAR NA ARENA  /  COMBATE ARCADE", StartMatch, true);
-            menu.Add(startCombat);
-            menu.Add(CreateButton("TROCAR CARRO / FASE", () => OpenCatalog(ScreenPage.Garage)));
-            menu.Add(CreateButton("VOLTAR AO MENU", () => Show(ScreenPage.Home)));
-            var instructions = new Label("◀ / ▶ NAVEGAR    •    ENTER / A CONFIRMAR    •    ESC / B VOLTAR");
-            instructions.style.color = Muted;
-            instructions.style.fontSize = 11;
-            instructions.style.marginTop = 12;
-            instructions.style.whiteSpace = WhiteSpace.Normal;
-            menu.Add(instructions);
-            UpdateAvailability();
+            garage = new GarageSelectionView(menu, garagePage, vehicles, vehicleSelector, arenaSelector,
+                showroom, showroomImage, showroomStatus, startCombat, readinessLabel, UpdateAvailability,
+                () => OpenCatalog(ScreenPage.Garage), () => Show(ScreenPage.Home));
         }
 
         private static void AddHeading(VisualElement parent, string content, int size)
@@ -343,9 +280,24 @@ namespace Vigilante8.Gameplay
                     case ScreenPage.Missions: Show(ScreenPage.Home); return;
                     case ScreenPage.Results: BackToMenu(); return;
                     case ScreenPage.Garage:
+                        if (garage.ArenaHandledCancel) return;
+                        if (!garage.PickingArena) Show(ScreenPage.Home);
+                        else if (Gamepad.current?.startButton.wasPressedThisFrame == true)
+                            garage.ToggleArena();
+                        return;
                     case ScreenPage.Controls:
                     case ScreenPage.About: Show(ScreenPage.Home); return;
                 }
+            }
+            if (activePage == ScreenPage.Garage && !garage.PickingArena)
+            {
+                var keyboard = Keyboard.current;
+                var pad = Gamepad.current;
+                if (keyboard?.qKey.wasPressedThisFrame == true || pad?.leftShoulder.wasPressedThisFrame == true)
+                    garage.Step(-1);
+                else if (keyboard?.eKey.wasPressedThisFrame == true || pad?.rightShoulder.wasPressedThisFrame == true)
+                    garage.Step(1);
+                return;
             }
             if (activePage != ScreenPage.Playing || player == null) return;
             int alive = enemies.Count(enemy => enemy != null && enemy.IsAlive);
@@ -466,7 +418,8 @@ namespace Vigilante8.Gameplay
             pillars.Add(Offence3MenuTheme.Chip("OFFENCE 3  /  UNITY 6", Offence3MenuTheme.Bronze));
             panel.Add(pillars);
             panel.Add(CreateButton("UM JOGADOR  /  MODO ARCADE", () => Show(ScreenPage.Garage), true));
-            panel.Add(CreateButton("GARAGEM  /  " + catalog.vehicles.Length + " CARROS E " + catalog.arenas.Length + " ARENAS",
+            panel.Add(CreateButton("GARAGEM  /  SELECIONE SEU CARRO", () => Show(ScreenPage.Garage)));
+            panel.Add(CreateButton("CATÁLOGO  /  " + catalog.vehicles.Length + " CARROS E " + catalog.arenas.Length + " ARENAS",
                 () => OpenCatalog(ScreenPage.Home)));
             panel.Add(CreateButton("MISSÕES ORIGINAIS / QUEST  ·  V8 + 2ND OFFENSE",
                 () => Show(ScreenPage.Missions)));
@@ -713,6 +666,9 @@ namespace Vigilante8.Gameplay
         {
             controlsPage = CreateScreen("CONTROLES",
                 "Comandos já conectados aos scripts reais de direção e combate.", out var panel);
+            AddHeading(panel, "GARAGEM", 19);
+            AddHeading(panel, "Q / E OU OMBROS DO CONTROLE     TROCAR CARRO", 14);
+            AddHeading(panel, "VER EM 3D     ARRASTE PARA GIRAR O CARRO", 14);
             AddHeading(panel, "TECLADO", 19);
             AddHeading(panel, "W / S ou SETAS ↑ ↓     ACELERAR / RÉ", 14);
             AddHeading(panel, "A / D ou SETAS ← →     VIRAR", 14);
@@ -781,6 +737,7 @@ namespace Vigilante8.Gameplay
 
         private void Show(ScreenPage target)
         {
+            if (activePage == ScreenPage.Garage && target != ScreenPage.Garage) garage?.Leave();
             activePage = target;
             if (target == ScreenPage.Garage) UpdateAvailability();
             if (garagePage != null) garagePage.style.display = target == ScreenPage.Garage ?
@@ -799,13 +756,13 @@ namespace Vigilante8.Gameplay
                 if (pages[i] != null) pages[i].style.display =
                     target == ids[i] ? DisplayStyle.Flex : DisplayStyle.None;
             root.style.backgroundColor = target == ScreenPage.Playing ? Color.clear : Ink;
-            if (showroom != null) showroom.SetVisible(target == ScreenPage.Garage);
+            if (showroom != null && target != ScreenPage.Garage) showroom.SetVisible(false);
 
             // Keep focus on an actionable element when navigating by keyboard/gamepad.
             VisualElement focusTarget = target switch
             {
                 ScreenPage.Home => homePage?.Q<Button>(),
-                ScreenPage.Garage => vehicleSelector,
+                ScreenPage.Garage => garage.FocusTarget,
                 ScreenPage.Catalog => catalogPage?.Q<Button>(),
                 ScreenPage.Missions => originalQuestGameFilter,
                 ScreenPage.Options => optionsPage?.Q<Slider>() ?? (VisualElement)optionsPage?.Q<Button>(),
@@ -907,35 +864,23 @@ namespace Vigilante8.Gameplay
         private void UpdateAvailability()
         {
             if (readinessLabel == null || startCombat == null) return;
-            if (garageSummary != null)
+            if (activePage == ScreenPage.Garage && garage != null &&
+                vehicleSelector.index >= 0 && vehicleSelector.index < vehicleIds.Length)
             {
-                string vehicleId = vehicleIds != null && vehicleSelector != null &&
-                    vehicleSelector.index >= 0 && vehicleSelector.index < vehicleIds.Length ?
-                    vehicleIds[vehicleSelector.index] : null;
-                string arenaId = arenaIds != null && arenaSelector != null &&
-                    arenaSelector.index >= 0 && arenaSelector.index < arenaIds.Length ?
-                    arenaIds[arenaSelector.index] : null;
-                VehicleEntry chosen = catalog.vehicles.FirstOrDefault(v => v.id == vehicleId);
-                ArenaEntry selectedArena = catalog.arenas.FirstOrDefault(a => a.id == arenaId);
-                if (showroom != null && showroomImage != null && showroomStatus != null)
+                string vehicleId = vehicleIds[vehicleSelector.index];
+                VehicleEntry chosen = catalog.vehicles.First(v => v.id == vehicleId);
+                CharacterEntry pilot = OfficialMenuSelections.PilotForCar(catalog, chosen);
+                bool request3D = garage.Select(chosen, pilot);
+                bool hasRealModel = request3D && showroom.ShowOfficialVehicle(chosen);
+                if (hasRealModel)
                 {
-                    bool hasRealModel = showroom.ShowOfficialVehicle(chosen);
-                    showroomImage.style.display = hasRealModel ? DisplayStyle.Flex : DisplayStyle.None;
-                    showroomStatus.text = hasRealModel
-                        ? "PRÉVIA 3D DO MODELO OFICIAL • rotação automática"
-                        : "Prévia indisponível: o modelo oficial precisa estar integrado e validado. Nenhum veículo substituto será exibido.";
-                    showroomStatus.style.color = hasRealModel ?
-                        Offence3MenuTheme.Ready : Offence3MenuTheme.Gold;
+                    showroom.SetVisible(true);
+                    hasRealModel = showroom.Texture != null && showroom.Texture.IsCreated();
                 }
-                if (chosen != null && selectedArena != null)
-                {
-                    CharacterEntry pilot = OfficialMenuSelections.PilotForCar(catalog, chosen);
-                    string game = chosen.game == "v82" ? "2ND OFFENSE" : "VIGILANTE 8";
-                    garageSummary.text = "PILOTO: " + (pilot?.name ?? chosen.characterId) +
-                        "    |    CARRO: " + chosen.officialName + " (" + game + ")" +
-                        "\nARENA: " + selectedArena.name +
-                        "    |    PLATAFORMAS: " + string.Join(", ", selectedArena.platforms ?? Array.Empty<string>());
-                }
+                showroomImage.style.display = hasRealModel ? DisplayStyle.Flex : DisplayStyle.None;
+                showroomStatus.text = hasRealModel ? "" :
+                    "Modelo 3D indisponível para este carro. Nenhum veículo substituto será exibido.";
+                garage.Display(hasRealModel, request3D, showroomStatus);
             }
             bool available = IsMatchAvailable(out string reason);
             readinessLabel.text = reason;

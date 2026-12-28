@@ -117,8 +117,8 @@ def check_scene():
     )
 
 
-def verify(base):
-    meta = json.loads(base.with_suffix(".json").read_text(encoding="utf-8"))
+def verify(base, palette):
+    meta = json.loads(palette.read_text(encoding="utf-8"))
     require(meta["id"] == "v82_" + base.name, "Unexpected vehicle id")
     model = HERE.parents[1] / "Assets" / "GameContent" / "ExtractedV82" / (meta["id"] + ".obj")
     source_groups = source.load(model)
@@ -149,18 +149,32 @@ def verify(base):
     print(f"PASS {base.name} | {n} triangles | {len(meta['roll'])} wheel pivots", flush=True)
 
 
+def vehicle_files(root):
+    """Pair runtime assets by stem, or use the adjacent JSON from a Blender export."""
+    if root.name == "Models" and (root.parent / "Palettes").is_dir():
+        root = root.parent
+    models, palettes = root / "Models", root / "Palettes"
+    if models.is_dir() or palettes.is_dir():
+        paths = sorted(models.glob("*.fbx"))
+        unmatched = {path.stem for path in paths} ^ {path.stem for path in palettes.glob("*.json")}
+        require(not unmatched, f"Unpaired models or palettes: {sorted(unmatched)}")
+        return [(path, palettes / (path.stem + ".json")) for path in paths]
+    paths = sorted(root.glob("*.fbx")) + sorted(root.glob("*/*.fbx"))
+    return [(path, path.with_suffix(".json")) for path in paths]
+
+
 def main():
     require(bpy.app.background, "Use a background process")
     args = sys.argv[sys.argv.index("--") + 1 :]
     root = Path(args[0]).resolve()
-    paths = sorted(root.glob("*.fbx")) + sorted(root.glob("*/*.fbx"))
+    paths = vehicle_files(root)
     require(paths, "No vehicles found")
     errors = []
-    for path in paths:
+    for path, palette in paths:
         if len(args) > 1 and path.stem not in args[1:]:
             continue
         try:
-            verify(path.with_suffix(""))
+            verify(path.with_suffix(""), palette)
         except (RuntimeError, ValueError, OSError, KeyError, TypeError, AttributeError, IndexError) as exc:
             errors.append((path.stem, str(exc)))
             print("FAIL", path.stem, exc, flush=True)

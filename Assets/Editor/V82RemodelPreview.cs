@@ -13,7 +13,8 @@ namespace Vigilante8.Editor
     /// <summary>Inspeção em memória, sem alterar cenas, importadores ou prefabs de produção.</summary>
     public sealed class V82RemodelPreview : EditorWindow
     {
-        private const string Folder = "Assets/Art/RemodelV82/";
+        private const string ModelFolder = "Assets/Resources/RemodelV82/Models";
+        private const string PaletteFolder = "Assets/Resources/RemodelV82/Palettes";
         private const string WheelPrefix = "Wheel_";
 
         [Serializable]
@@ -78,13 +79,13 @@ namespace Vigilante8.Editor
         {
             // Os nomes vêm dos JSON. Apenas o FBX selecionado entra na cena de prévia.
             var index = new List<(string Name, string Path, string Id)>();
-            if (AssetDatabase.IsValidFolder(Folder.TrimEnd('/')))
+            if (AssetDatabase.IsValidFolder(PaletteFolder))
             {
-                foreach (string guid in AssetDatabase.FindAssets("t:TextAsset", new[] { Folder.TrimEnd('/') }))
+                foreach (string guid in AssetDatabase.FindAssets("t:TextAsset", new[] { PaletteFolder }))
                 {
                     string path = AssetDatabase.GUIDToAssetPath(guid);
                     if (!path.EndsWith(".json", StringComparison.OrdinalIgnoreCase)
-                        || path != Folder + Path.GetFileName(path)) continue;
+                        || path != PaletteFolder + "/" + Path.GetFileName(path)) continue;
                     try
                     {
                         var info = ReadModel(path);
@@ -102,7 +103,7 @@ namespace Vigilante8.Editor
             names = index.Select(item => item.Name).ToArray();
             paths = index.Select(item => item.Path).ToArray();
             selected = Mathf.Max(0, index.FindIndex(item => item.Id == selectedId));
-            if (paths.Length == 0) throw new FileNotFoundException("Nenhum modelo encontrado em " + Folder);
+            if (paths.Length == 0) throw new FileNotFoundException("Nenhuma paleta encontrada em " + PaletteFolder);
         }
 
         private void Reload(bool refreshIndex)
@@ -120,7 +121,8 @@ namespace Vigilante8.Editor
                     throw new InvalidOperationException("A prévia requer URP ou o pipeline padrão do Unity.");
                 LoadMaterials(model.materials);
                 preview = new PreviewRenderUtility { ambientColor = new Color(0.56f, 0.60f, 0.68f) };
-                var car = LoadModel(Path.ChangeExtension(path, ".fbx"), out var bounds);
+                string modelPath = ModelFolder + "/" + Path.GetFileNameWithoutExtension(path) + ".fbx";
+                var car = LoadModel(modelPath, out var bounds);
                 FrameCar(car, bounds, model.roll);
                 var camera = preview.camera;
                 camera.clearFlags = CameraClearFlags.SolidColor;

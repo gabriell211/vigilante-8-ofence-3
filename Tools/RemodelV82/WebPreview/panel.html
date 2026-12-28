@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#080d13" />
+    <title>Garagem • 2nd Offense</title>
+    <style>
+      /*STYLES*/
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand">
+          <span class="logos" aria-hidden="true"><i></i><i></i><i></i></span>
+          <h1>Garagem</h1>
+          <span class="sub">Vigilante 8<i>/</i><b>2nd Offense</b></span>
+        </div>
+        <div class="group">
+          <button id="roster" class="action" aria-label="Ver todos os veículos">
+            <svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z" /></svg
+            >Frota</button
+          ><span class="counter"><b id="idx">01</b><span>/</span>18</span>
+        </div>
+      </header>
+      <section class="stage" aria-label="Seleção de veículo">
+        <div class="pilot">
+          <div class="portrait"><img id="helmet" alt="" draggable="false" /></div>
+          <div class="identity">
+            <div class="faction">
+              <span class="logos" aria-hidden="true"><i></i><i></i></span><span id="team"></span>
+            </div>
+            <div class="display" id="driver"></div>
+          </div>
+        </div>
+        <div class="vehicle">
+          <div class="frame">
+            <img id="poster" alt="" draggable="false" /><canvas
+              id="car3d"
+              hidden
+              aria-label="Veículo 3D, arraste para girar"
+            ></canvas>
+            <div id="notice" hidden role="status"></div>
+          </div>
+          <div class="title">
+            <button class="arrow" id="prev" aria-label="Veículo anterior">
+              <svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" /></svg>
+            </button>
+            <h2 id="car" class="display" aria-live="polite"></h2>
+            <button class="arrow" id="next" aria-label="Próximo veículo">
+              <svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+      <div class="stats" id="metrics"></div>
+      <div class="actions">
+        <button class="action" id="view">
+          <svg viewBox="0 0 24 24"><path d="M12 2 2.8 7v10L12 22l9.2-5V7zM3 7l9 5 9-5m-9 5v10" /></svg
+          ><span>Inspecionar 3D</span>
+        </button>
+        <div id="hints"><kbd>←</kbd><kbd>→</kbd> Trocar carro</div>
+        <div class="tray" hidden id="tray"><button class="spin" id="spin">Pausar giro</button></div>
+        <button id="select" class="action primary">
+          Escolher arena<svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" /></svg>
+        </button>
+      </div>
+    </main>
+    <dialog id="fleet" aria-labelledby="fleetHeading">
+      <div class="dialogTop">
+        <h2 id="fleetHeading" class="display">Selecione seu carro</h2>
+        <button class="close" aria-label="Fechar frota">✕</button>
+      </div>
+      <div id="cars" class="list"></div>
+    </dialog>
+    <dialog id="arenaModal" aria-labelledby="titleArena">
+      <div class="dialogTop">
+        <h2 class="display" id="titleArena">Escolha a arena</h2>
+        <button class="close" aria-label="Voltar">✕</button>
+      </div>
+      <label for="track" class="caps">Arena</label
+      ><select id="track"></select>
+      <p id="info"></p>
+      <button id="remember" class="action primary">Confirmar seleção</button>
+    </dialog>
+    <script>
+      /*VIEWER*/
+    </script>
+    <script>
+      /*DATA*/
+    </script>
+    <script>
+      /*CONTROLS*/
+    </script>
+  </body>
+</html>

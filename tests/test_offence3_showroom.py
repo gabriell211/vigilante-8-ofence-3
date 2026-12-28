@@ -35,7 +35,9 @@ class AuthenticGarageViewerContract(unittest.TestCase):
         self.assertIn("Time.unscaledDeltaTime", self.showroom)
 
     def test_showroom_disables_inactive_screens(self):
-        self.assertIn("showroom.SetVisible(target == ScreenPage.Garage)", self.menu)
+        self.assertIn("target != ScreenPage.Garage) showroom.SetVisible(false)", self.menu)
+        self.assertIn("showroom.SetVisible(true)", self.menu)
+        self.assertIn("showroom.Texture.IsCreated()", self.menu)
         self.assertIn("previewCamera.enabled = visible && vehicle != null", self.showroom)
 
 
