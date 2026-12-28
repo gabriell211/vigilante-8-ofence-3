@@ -1,0 +1,282 @@
+{
+  "id": "v82_moon_trekker",
+  "name": "Moon Trekker",
+  "sourceGroups": [
+    0,
+    7
+  ],
+  "sourceSha256": "b7e430f1b04b0b2dbcae40f869d71471871835619d2db39c1821cb2bc1e93a39",
+  "dimensions": [
+    4.52159,
+    2.66606,
+    2.27924
+  ],
+  "triangles": 62837,
+  "materials": [
+    {
+      "name": "moon_trekker_Enamel",
+      "color": [
+        0.766,
+        0.788,
+        0.746,
+        1.0
+      ],
+      "metallic": 0.49,
+      "smoothness": 0.799,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "moon_trekker_Canopy",
+      "color": [
+        0.012,
+        0.043,
+        0.064,
+        1.0
+      ],
+      "metallic": 0.57,
+      "smoothness": 0.895,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "moon_trekker_Livery",
+      "color": [
+        0.815,
+        0.224,
+        0.034,
+        1.0
+      ],
+      "metallic": 0.23,
+      "smoothness": 0.745,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "moon_trekker_Graphite",
+      "color": [
+        0.026,
+        0.031,
+        0.037,
+        1.0
+      ],
+      "metallic": 0.62,
+      "smoothness": 0.7,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "moon_trekker_Alloy",
+      "color": [
+        0.441,
+        0.449,
+        0.421,
+        1.0
+      ],
+      "metallic": 0.85,
+      "smoothness": 0.72,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "moon_trekker_Chrome",
+      "color": [
+        0.702,
+        0.721,
+        0.746,
+        1.0
+      ],
+      "metallic": 0.934,
+      "smoothness": 0.846,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "moon_trekker_Amber",
+      "color": [
+        0.867,
+        0.183,
+        0.004,
+        1.0
+      ],
+      "metallic": 0.12,
+      "smoothness": 0.81,
+      "emission": [
+        0.652,
+        0.104,
+        0.003
+      ]
+    },
+    {
+      "name": "moon_trekker_Rubber",
+      "color": [
+        0.008,
+        0.01,
+        0.012,
+        1.0
+      ],
+      "metallic": 0.03,
+      "smoothness": 0.438,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "moon_trekker_Headlamp",
+      "color": [
+        0.853,
+        0.827,
+        0.703,
+        1.0
+      ],
+      "metallic": 0.38,
+      "smoothness": 0.844,
+      "emission": [
+        1.7,
+        1.35,
+        0.94
+      ]
+    },
+    {
+      "name": "moon_trekker_Tail",
+      "color": [
+        0.582,
+        0.007,
+        0.004,
+        1.0
+      ],
+      "metallic": 0.18,
+      "smoothness": 0.82,
+      "emission": [
+        0.443,
+        0.004,
+        0.003
+      ]
+    },
+    {
+      "name": "Moon_Photovoltaic",
+      "color": [
+        0.016,
+        0.058,
+        0.194,
+        1.0
+      ],
+      "metallic": 0.58,
+      "smoothness": 0.834,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Rubber_Tread",
+      "color": [
+        0.012,
+        0.014,
+        0.016,
+        1.0
+      ],
+      "metallic": 0.015,
+      "smoothness": 0.41,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Rubber_Side",
+      "color": [
+        0.031,
+        0.032,
+        0.034,
+        1.0
+      ],
+      "metallic": 0.05,
+      "smoothness": 0.55,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Machined_Alloy",
+      "color": [
+        0.59,
+        0.61,
+        0.63,
+        1.0
+      ],
+      "metallic": 0.91,
+      "smoothness": 0.785,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Brake_Disc",
+      "color": [
+        0.183,
+        0.163,
+        0.14,
+        1.0
+      ],
+      "metallic": 0.75,
+      "smoothness": 0.61,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Wheel_Graphite",
+      "color": [
+        0.033,
+        0.038,
+        0.047,
+        1.0
+      ],
+      "metallic": 0.74,
+      "smoothness": 0.698,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "roll": [
+    "Wheel_FL",
+    "Wheel_FR",
+    "Wheel_ML",
+    "Wheel_MR",
+    "Wheel_RL",
+    "Wheel_RR"
+  ],
+  "fbxSha256": "b9922be2d43787ff060de0bfb05954b26757019f6a151247a1a6f4164d81d402"
+}

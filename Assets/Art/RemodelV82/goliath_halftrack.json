@@ -1,0 +1,246 @@
+{
+  "id": "v82_goliath_halftrack",
+  "name": "Goliath Halftrack",
+  "sourceGroups": [
+    15,
+    20
+  ],
+  "sourceSha256": "ecbbf363fe914bfc46d3bbef8a69d5c35e753f9eb16664650ce87a9505dde37a",
+  "dimensions": [
+    7.12243,
+    3.1059,
+    2.33914
+  ],
+  "triangles": 92222,
+  "materials": [
+    {
+      "name": "goliath_halftrack_Enamel",
+      "color": [
+        0.157,
+        0.191,
+        0.094,
+        1.0
+      ],
+      "metallic": 0.25,
+      "smoothness": 0.56,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "goliath_halftrack_Canopy",
+      "color": [
+        0.012,
+        0.043,
+        0.064,
+        1.0
+      ],
+      "metallic": 0.57,
+      "smoothness": 0.895,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "goliath_halftrack_Graphite",
+      "color": [
+        0.026,
+        0.031,
+        0.037,
+        1.0
+      ],
+      "metallic": 0.62,
+      "smoothness": 0.7,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "goliath_halftrack_Livery",
+      "color": [
+        0.428,
+        0.384,
+        0.217,
+        1.0
+      ],
+      "metallic": 0.23,
+      "smoothness": 0.745,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "goliath_halftrack_Rubber",
+      "color": [
+        0.008,
+        0.01,
+        0.012,
+        1.0
+      ],
+      "metallic": 0.03,
+      "smoothness": 0.438,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "goliath_halftrack_Alloy",
+      "color": [
+        0.441,
+        0.449,
+        0.421,
+        1.0
+      ],
+      "metallic": 0.85,
+      "smoothness": 0.72,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "goliath_halftrack_Amber",
+      "color": [
+        0.867,
+        0.183,
+        0.004,
+        1.0
+      ],
+      "metallic": 0.12,
+      "smoothness": 0.81,
+      "emission": [
+        0.652,
+        0.104,
+        0.003
+      ]
+    },
+    {
+      "name": "goliath_halftrack_Headlamp",
+      "color": [
+        0.853,
+        0.827,
+        0.703,
+        1.0
+      ],
+      "metallic": 0.38,
+      "smoothness": 0.844,
+      "emission": [
+        1.7,
+        1.35,
+        0.94
+      ]
+    },
+    {
+      "name": "goliath_halftrack_Tail",
+      "color": [
+        0.582,
+        0.007,
+        0.004,
+        1.0
+      ],
+      "metallic": 0.18,
+      "smoothness": 0.82,
+      "emission": [
+        0.443,
+        0.004,
+        0.003
+      ]
+    },
+    {
+      "name": "Rubber_Tread",
+      "color": [
+        0.012,
+        0.014,
+        0.016,
+        1.0
+      ],
+      "metallic": 0.015,
+      "smoothness": 0.41,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Rubber_Side",
+      "color": [
+        0.031,
+        0.032,
+        0.034,
+        1.0
+      ],
+      "metallic": 0.05,
+      "smoothness": 0.55,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Machined_Alloy",
+      "color": [
+        0.59,
+        0.61,
+        0.63,
+        1.0
+      ],
+      "metallic": 0.91,
+      "smoothness": 0.785,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Brake_Disc",
+      "color": [
+        0.183,
+        0.163,
+        0.14,
+        1.0
+      ],
+      "metallic": 0.75,
+      "smoothness": 0.61,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Wheel_Graphite",
+      "color": [
+        0.033,
+        0.038,
+        0.047,
+        1.0
+      ],
+      "metallic": 0.74,
+      "smoothness": 0.698,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "roll": [
+    "Wheel_FL",
+    "Wheel_FR"
+  ],
+  "fbxSha256": "cdace5cf3345019c9c0bf984feb3c1d700a54afe01a1be7f42a3f21ed67a575b"
+}

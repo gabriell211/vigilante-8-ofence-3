@@ -1,0 +1,264 @@
+{
+  "id": "v82_wonderwagon",
+  "name": "Wonderwagon",
+  "sourceGroups": [
+    0,
+    4
+  ],
+  "sourceSha256": "d1e143955dd6e9bb165022a022976212085a317976ef6f995aed3c60e259088b",
+  "dimensions": [
+    4.36975,
+    1.9096,
+    1.5246
+  ],
+  "triangles": 42532,
+  "materials": [
+    {
+      "name": "wonderwagon_Enamel",
+      "color": [
+        0.014,
+        0.33,
+        0.312,
+        1.0
+      ],
+      "metallic": 0.49,
+      "smoothness": 0.799,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "wonderwagon_Graphite",
+      "color": [
+        0.026,
+        0.031,
+        0.037,
+        1.0
+      ],
+      "metallic": 0.62,
+      "smoothness": 0.7,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "wonderwagon_Canopy",
+      "color": [
+        0.012,
+        0.043,
+        0.064,
+        1.0
+      ],
+      "metallic": 0.57,
+      "smoothness": 0.895,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "wonderwagon_Livery",
+      "color": [
+        0.855,
+        0.737,
+        0.467,
+        1.0
+      ],
+      "metallic": 0.23,
+      "smoothness": 0.745,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "wonderwagon_Chrome",
+      "color": [
+        0.702,
+        0.721,
+        0.746,
+        1.0
+      ],
+      "metallic": 0.934,
+      "smoothness": 0.846,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "wonderwagon_Rubber",
+      "color": [
+        0.008,
+        0.01,
+        0.012,
+        1.0
+      ],
+      "metallic": 0.03,
+      "smoothness": 0.438,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "wonderwagon_Headlamp",
+      "color": [
+        0.853,
+        0.827,
+        0.703,
+        1.0
+      ],
+      "metallic": 0.38,
+      "smoothness": 0.844,
+      "emission": [
+        1.7,
+        1.35,
+        0.94
+      ]
+    },
+    {
+      "name": "wonderwagon_Amber",
+      "color": [
+        0.867,
+        0.183,
+        0.004,
+        1.0
+      ],
+      "metallic": 0.12,
+      "smoothness": 0.81,
+      "emission": [
+        0.652,
+        0.104,
+        0.003
+      ]
+    },
+    {
+      "name": "wonderwagon_Tail",
+      "color": [
+        0.582,
+        0.007,
+        0.004,
+        1.0
+      ],
+      "metallic": 0.18,
+      "smoothness": 0.82,
+      "emission": [
+        0.443,
+        0.004,
+        0.003
+      ]
+    },
+    {
+      "name": "Brake_Paint",
+      "color": [
+        0.68,
+        0.028,
+        0.009,
+        1.0
+      ],
+      "metallic": 0.42,
+      "smoothness": 0.72,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Rubber_Tread",
+      "color": [
+        0.012,
+        0.014,
+        0.016,
+        1.0
+      ],
+      "metallic": 0.015,
+      "smoothness": 0.41,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Rubber_Cream",
+      "color": [
+        0.62,
+        0.55,
+        0.433,
+        1.0
+      ],
+      "metallic": 0.03,
+      "smoothness": 0.52,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Machined_Alloy",
+      "color": [
+        0.59,
+        0.61,
+        0.63,
+        1.0
+      ],
+      "metallic": 0.91,
+      "smoothness": 0.785,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Brake_Disc",
+      "color": [
+        0.183,
+        0.163,
+        0.14,
+        1.0
+      ],
+      "metallic": 0.75,
+      "smoothness": 0.61,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Wheel_Graphite",
+      "color": [
+        0.033,
+        0.038,
+        0.047,
+        1.0
+      ],
+      "metallic": 0.74,
+      "smoothness": 0.698,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "roll": [
+    "Wheel_FL",
+    "Wheel_FR",
+    "Wheel_RL",
+    "Wheel_RR"
+  ],
+  "fbxSha256": "c4c89819a8b0220aa38310fe5245ccbfb41bcd8249d7ec31c7272dc93a598f32"
+}

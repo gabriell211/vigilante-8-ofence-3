@@ -1,0 +1,282 @@
+{
+  "id": "v82_grubb_dual_loader",
+  "name": "Grubb Dual Loader",
+  "sourceGroups": [
+    2,
+    8
+  ],
+  "sourceSha256": "21909b8ea6aedd699def2dd7355ed590c4b4e86408a03dc5615b979a5b7c31a8",
+  "dimensions": [
+    8.76044,
+    3.062,
+    3.91948
+  ],
+  "triangles": 71774,
+  "materials": [
+    {
+      "name": "grubb_dual_loader_enamel",
+      "color": [
+        0.049,
+        0.248,
+        0.125,
+        1.0
+      ],
+      "metallic": 0.37,
+      "smoothness": 0.755,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "grubb_dual_loader_graphite",
+      "color": [
+        0.038,
+        0.043,
+        0.046,
+        1.0
+      ],
+      "metallic": 0.62,
+      "smoothness": 0.62,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "grubb_dual_loader_EPDM",
+      "color": [
+        0.009,
+        0.01,
+        0.011,
+        1.0
+      ],
+      "metallic": 0.03,
+      "smoothness": 0.48,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "grubb_dual_loader_smoked glass",
+      "color": [
+        0.015,
+        0.043,
+        0.06,
+        1.0
+      ],
+      "metallic": 0.43,
+      "smoothness": 0.796,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "grubb_dual_loader_machined aluminum",
+      "color": [
+        0.45,
+        0.455,
+        0.44,
+        1.0
+      ],
+      "metallic": 0.84,
+      "smoothness": 0.755,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "grubb_dual_loader_chrome",
+      "color": [
+        0.65,
+        0.69,
+        0.71,
+        1.0
+      ],
+      "metallic": 0.945,
+      "smoothness": 0.852,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "grubb_dual_loader_stripe",
+      "color": [
+        0.85,
+        0.47,
+        0.055,
+        1.0
+      ],
+      "metallic": 0.2,
+      "smoothness": 0.76,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "grubb_dual_loader_indicator",
+      "color": [
+        0.925,
+        0.217,
+        0.007,
+        1.0
+      ],
+      "metallic": 0.13,
+      "smoothness": 0.83,
+      "emission": [
+        0.54,
+        0.102,
+        0.002
+      ]
+    },
+    {
+      "name": "grubb_dual_loader_tail lens",
+      "color": [
+        0.469,
+        0.005,
+        0.003,
+        1.0
+      ],
+      "metallic": 0.26,
+      "smoothness": 0.81,
+      "emission": [
+        0.18,
+        0.002,
+        0.001
+      ]
+    },
+    {
+      "name": "grubb_dual_loader_quartz headlight",
+      "color": [
+        0.76,
+        0.75,
+        0.59,
+        1.0
+      ],
+      "metallic": 0.3,
+      "smoothness": 0.815,
+      "emission": [
+        1.25,
+        0.91,
+        0.6
+      ]
+    },
+    {
+      "name": "grubb_dual_loader_ivory",
+      "color": [
+        0.79,
+        0.76,
+        0.664,
+        1.0
+      ],
+      "metallic": 0.15,
+      "smoothness": 0.73,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Rubber_Tread",
+      "color": [
+        0.012,
+        0.014,
+        0.016,
+        1.0
+      ],
+      "metallic": 0.015,
+      "smoothness": 0.41,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Rubber_Side",
+      "color": [
+        0.031,
+        0.032,
+        0.034,
+        1.0
+      ],
+      "metallic": 0.05,
+      "smoothness": 0.55,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Machined_Alloy",
+      "color": [
+        0.59,
+        0.61,
+        0.63,
+        1.0
+      ],
+      "metallic": 0.91,
+      "smoothness": 0.785,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Brake_Disc",
+      "color": [
+        0.183,
+        0.163,
+        0.14,
+        1.0
+      ],
+      "metallic": 0.75,
+      "smoothness": 0.61,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Wheel_Graphite",
+      "color": [
+        0.033,
+        0.038,
+        0.047,
+        1.0
+      ],
+      "metallic": 0.74,
+      "smoothness": 0.698,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "roll": [
+    "Wheel_FL",
+    "Wheel_FR",
+    "Wheel_ML",
+    "Wheel_MR",
+    "Wheel_RL",
+    "Wheel_RR"
+  ],
+  "fbxSha256": "2a6eb283eb64969c916c942e4cdd26fe8691d07c61e1917978bcbac27acbe2b8"
+}

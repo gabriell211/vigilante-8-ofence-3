@@ -1,0 +1,264 @@
+{
+  "id": "v82_vertigo",
+  "name": "Vertigo",
+  "sourceGroups": [
+    0,
+    3
+  ],
+  "sourceSha256": "ae86a030858a7af7ecb309c1bf69526d24a2b001fea49834a655d720b2c28871",
+  "dimensions": [
+    4.8385,
+    2.36754,
+    1.20172
+  ],
+  "triangles": 101908,
+  "materials": [
+    {
+      "name": "vertigo_pearl",
+      "color": [
+        0.008,
+        0.274,
+        0.252,
+        1.0
+      ],
+      "metallic": 0.49,
+      "smoothness": 0.78,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Composite",
+      "color": [
+        0.018,
+        0.021,
+        0.027,
+        1.0
+      ],
+      "metallic": 0.54,
+      "smoothness": 0.685,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Intake",
+      "color": [
+        0.004,
+        0.005,
+        0.008,
+        1.0
+      ],
+      "metallic": 0.06,
+      "smoothness": 0.46,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Nickel",
+      "color": [
+        0.46,
+        0.5,
+        0.54,
+        1.0
+      ],
+      "metallic": 0.91,
+      "smoothness": 0.82,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Smoked",
+      "color": [
+        0.009,
+        0.026,
+        0.044,
+        1.0
+      ],
+      "metallic": 0.39,
+      "smoothness": 0.886,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Headlight",
+      "color": [
+        0.724,
+        0.845,
+        1.0,
+        1.0
+      ],
+      "metallic": 0.286,
+      "smoothness": 0.856,
+      "emission": [
+        1.74,
+        1.8,
+        1.896
+      ]
+    },
+    {
+      "name": "Marker",
+      "color": [
+        0.99,
+        0.179,
+        0.008,
+        1.0
+      ],
+      "metallic": 0.32,
+      "smoothness": 0.79,
+      "emission": [
+        0.84,
+        0.11,
+        0.003
+      ]
+    },
+    {
+      "name": "Ruby",
+      "color": [
+        0.525,
+        0.002,
+        0.003,
+        1.0
+      ],
+      "metallic": 0.35,
+      "smoothness": 0.835,
+      "emission": [
+        0.65,
+        0.001,
+        0.002
+      ]
+    },
+    {
+      "name": "Porcelain",
+      "color": [
+        0.92,
+        0.896,
+        0.807,
+        1.0
+      ],
+      "metallic": 0.22,
+      "smoothness": 0.779,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Brake_Paint",
+      "color": [
+        0.68,
+        0.028,
+        0.009,
+        1.0
+      ],
+      "metallic": 0.42,
+      "smoothness": 0.72,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Rubber_Tread",
+      "color": [
+        0.012,
+        0.014,
+        0.016,
+        1.0
+      ],
+      "metallic": 0.015,
+      "smoothness": 0.41,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Rubber_Side",
+      "color": [
+        0.031,
+        0.032,
+        0.034,
+        1.0
+      ],
+      "metallic": 0.05,
+      "smoothness": 0.55,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Machined_Alloy",
+      "color": [
+        0.59,
+        0.61,
+        0.63,
+        1.0
+      ],
+      "metallic": 0.91,
+      "smoothness": 0.785,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Brake_Disc",
+      "color": [
+        0.183,
+        0.163,
+        0.14,
+        1.0
+      ],
+      "metallic": 0.75,
+      "smoothness": 0.61,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Wheel_Graphite",
+      "color": [
+        0.033,
+        0.038,
+        0.047,
+        1.0
+      ],
+      "metallic": 0.74,
+      "smoothness": 0.698,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "roll": [
+    "Wheel_FL",
+    "Wheel_RL",
+    "Wheel_FR",
+    "Wheel_RR"
+  ],
+  "fbxSha256": "c22bae86c9a92ebaabd152c09e356e20ffd5b2923d2e8dec07c8a34479e9059b"
+}
