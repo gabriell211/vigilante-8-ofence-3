@@ -994,7 +994,7 @@ namespace Vigilante8.Gameplay
             practiceWeapons.style.display = supportsPractice ? DisplayStyle.Flex : DisplayStyle.None;
             bool available = IsMatchAvailable(out string reason);
             if (supportsPractice)
-                reason += "  O treino tem cenário próprio, quatro carros e os pontos de coleta da fase.";
+                reason += "  O treino usa quatro carros e os pontos de coleta do mapa selecionado.";
             readinessLabel.text = reason;
             Offence3MenuTheme.Emphasize(readinessLabel, available);
             startCombat.SetEnabled(available);

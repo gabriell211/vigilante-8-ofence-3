@@ -2,6 +2,8 @@ Shader "V82/Landscape"
 {
     Properties
     {
+        _BaseMap ("Textura do cenário", 2D) = "white" {}
+        _UseAtlas ("Usar textura", Float) = 0
         _Soil ("Base", Color) = (.3,.3,.25,1)
         _High ("Variation", Color) = (.5,.5,.4,1)
         _Origin ("Origin and road bend", Vector) = (0,0,0,0)

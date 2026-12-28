@@ -1,7 +1,8 @@
 // The same treatment is used by URP and the built-in pipeline.
 // Vertices carry sRGB paint plus metalness, smoothness and emission in TEXCOORD0.
 float4 _Origin, _Soil, _High;
-float _Ground, _Concrete, _Wet, _Water;
+float _Ground, _Concrete, _Wet, _Water, _UseAtlas;
+sampler2D _BaseMap;
 
 float microNoise(float2 p)
 {
@@ -43,7 +44,21 @@ half3 shadeArena(float3 pos, float3 n, float3 paint, float3 finish,
     #if !defined(UNITY_COLORSPACE_GAMMA)
         paint = pow(max(.0,paint),2.2);
     #endif
-    if (_Ground > .5)
+    if (_UseAtlas > .5)
+    {
+        // V8M1 stores texel centres in the existing UV channel.
+        half4 surface = tex2D(_BaseMap, finish.xy);
+        clip(surface.a - .39);
+        paint *= surface.rgb * (.74 + .28*mid + .25*drift + .20*fine);
+        rough = .48 + .33*mid;
+        glow = 0.;
+        metal = .045;
+        // Open surfaces use both sides of the original triangles.
+        if (dot(n,view)<0.) n = -n;
+        float3 detail = float3(fine, (drift-.5)*.3, (mid-.5)*sharp);
+        n = normalize(n+.14*(detail-n*dot(detail,n)));
+    }
+    else if (_Ground > .5)
     {
         float2 p = pos.xz - _Origin.xz;
         float distanceField = laneField(p);

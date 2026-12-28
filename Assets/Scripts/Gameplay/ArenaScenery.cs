@@ -8,9 +8,9 @@ using UnityEngine.Rendering;
 
 namespace Vigilante8.Gameplay
 {
-    // ALP1 is a bounded, data-only export of Tools/Scenery. No prefab scripts or scene execution.
+    // V8M1 and ALP1 contain meshes and metadata only. No prefab scripts or scene execution.
     [DisallowMultipleComponent]
-    public sealed class ArenaScenery : MonoBehaviour
+    public sealed partial class ArenaScenery : MonoBehaviour
     {
         private const int Side = 257;
         private const int Step = 6;
@@ -19,6 +19,9 @@ namespace Vigilante8.Gameplay
         private Vector3 origin;
         private Material props, water;
         public MeshCollider Floor { get; private set; }
+        public MeshCollider WaterSurface { get; private set; }
+        public bool UsesSourceGeometry { get; private set; }
+        // V8M1 batches all scene objects sharing a texture into one renderer.
         public int InstanceCount { get; private set; }
         public Vector3[] Starts { get; private set; }
 
@@ -27,15 +30,30 @@ namespace Vigilante8.Gameplay
             if (!V82PickupLayout.TryGet(id, out _) || surface == null)
                 throw new ArgumentException("Arena de treino desconhecida.");
             string name = id.Substring(4);
-            var packed = Resources.Load<TextAsset>("Scenery/" + name);
+            var packed = Resources.Load<TextAsset>("Scenery/Original/" + name);
+            bool original = packed != null;
+            if (!original) packed = Resources.Load<TextAsset>("Scenery/" + name);
             if (packed == null) return null;
             var result = surface.gameObject.AddComponent<ArenaScenery>();
-            using var source = new MemoryStream(packed.bytes, false);
-            using var compressed = new GZipStream(source, CompressionMode.Decompress);
-            using var input = new BinaryReader(compressed, Encoding.ASCII, true);
-            result.Read(input, name);
-            if (compressed.ReadByte() != -1) throw new InvalidDataException("Dados extras na arena.");
-            return result;
+            try
+            {
+                using var source = new MemoryStream(packed.bytes, false);
+                using var compressed = new GZipStream(source, CompressionMode.Decompress);
+                using var buffer = new BufferedStream(compressed, 65536);
+                using var input = new BinaryReader(buffer, Encoding.ASCII, true);
+                if (original) result.ReadSource(input, name);
+                else
+                {
+                    result.Read(input, name);
+                    if (buffer.ReadByte() != -1) throw new InvalidDataException("Dados extras na arena.");
+                }
+                return result;
+            }
+            catch
+            {
+                Destroy(result);
+                throw;
+            }
         }
 
         private static string Code(BinaryReader input, int n)

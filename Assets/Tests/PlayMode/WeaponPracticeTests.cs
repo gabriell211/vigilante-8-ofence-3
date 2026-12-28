@@ -17,7 +17,7 @@ namespace Vigilante8.PlayModeTests
         private System.Func<string, Mesh> previousImport;
 
         [SetUp]
-        public void UseAuthoredScenery()
+        public void UsePackagedScenery()
         {
             previousImport = WeaponPractice.FindImportedSurface;
             WeaponPractice.FindImportedSurface = null;
@@ -71,12 +71,47 @@ namespace Vigilante8.PlayModeTests
                 Assert.That(session.Compact, Is.False, maps[i].id);
                 var world = session.Scenery;
                 Assert.That(world, Is.Not.Null);
-                Assert.That(world.Floor.sharedMesh.vertexCount, Is.EqualTo(66049));
-                Assert.That(world.InstanceCount, Is.GreaterThan(500));
+                Assert.That(world.UsesSourceGeometry, Is.True, maps[i].id);
+                Assert.That(world.Floor.sharedMesh.vertexCount, Is.GreaterThan(1000));
+                Assert.That(world.InstanceCount, Is.InRange(1, 23));
+                bool wet = maps[i].id != "v82_meteor_crater" && maps[i].id != "v82_winter_games";
+                Assert.That(world.WaterSurface != null, Is.EqualTo(wet), maps[i].id);
+                var surfaces = wet ? new[] { world.Floor, world.WaterSurface } : new[] { world.Floor };
+                Assert.That(world.GetComponentsInChildren<Collider>(), Is.EquivalentTo(surfaces));
+                if (wet)
+                {
+                    var water = world.WaterSurface;
+                    Assert.That(water.sharedMesh.bounds.size.y, Is.Zero);
+                    Assert.That(water.Raycast(new Ray(water.bounds.center + Vector3.up * 2, Vector3.down),
+                        out var sample, 4), Is.True);
+                    Assert.That(sample.normal.y, Is.GreaterThan(.99f));
+                }
+                var structures = root.GetComponentsInChildren<MeshCollider>()
+                    .Where(c => !surfaces.Contains(c) && c.GetComponent<MeshRenderer>() != null).ToArray();
+                Assert.That(structures, Is.Not.Empty, maps[i].id);
+                foreach (var block in structures)
+                {
+                    Assert.That(block.sharedMesh, Is.SameAs(block.GetComponent<MeshFilter>().sharedMesh));
+                    Assert.That(block.GetComponent<MeshRenderer>().sharedMaterial.GetFloat("_UseAtlas"), Is.EqualTo(1f));
+                }
+                var details = structures[0].transform.parent.Find("Detalhes");
+                Assert.That(world.DetailInstanceCount, Is.InRange(1, 2048), maps[i].id);
+                Assert.That(details, Is.Not.Null);
+                Assert.That(details.childCount, Is.EqualTo(world.DetailInstanceCount));
+                Assert.That(details.GetComponentsInChildren<Collider>(), Is.Empty);
+                var renderers = details.GetComponentsInChildren<MeshRenderer>();
+                Assert.That(renderers.Length, Is.EqualTo(world.DetailInstanceCount));
+                var finish = renderers[0].sharedMaterial;
+                Assert.That(finish.shader.name, Is.EqualTo("V82/Landscape"));
+                Assert.That(finish.GetFloat("_UseAtlas"), Is.Zero);
+                Assert.That(renderers.All(r => r.sharedMaterial == finish && r.transform.localScale == Vector3.one
+                    && r.GetComponent<MeshFilter>().sharedMesh != null), Is.True);
                 Assert.That(world.Starts.Length, Is.EqualTo(4));
                 Assert.That(RenderSettings.skybox.shader.name, Is.EqualTo("V82/Horizon"));
                 var floorMaterial = world.Floor.GetComponent<MeshRenderer>().sharedMaterial;
                 Assert.That(floorMaterial.shader.name, Is.EqualTo("V82/Landscape"));
+                Assert.That(floorMaterial.GetFloat("_UseAtlas"), Is.EqualTo(1f));
+                Assert.That(floorMaterial.GetTexture("_BaseMap").wrapMode, Is.EqualTo(TextureWrapMode.Clamp));
                 foreach (var socket in layout.Points.Concat(layout.FixedPoints))
                     Assert.That(socket.TryProject(world.Floor, out _), Is.True, maps[i].id);
                 yield return new WaitForFixedUpdate();

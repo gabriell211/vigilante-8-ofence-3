@@ -26,6 +26,7 @@ namespace Vigilante8.Gameplay
         private V82PickupLayout layout;
         private WeaponMarkers markers;
         private Collider[] surfaces;
+        private bool useUpperSurface;
         private float nextCheck;
         private int renewableCount;
         public VehicleArmament Player { get; private set; }
@@ -52,6 +53,8 @@ namespace Vigilante8.Gameplay
                 !V82PickupLayout.TryGet(stageId, out layout)) throw new InvalidOperationException("Invalid weapon arena");
             Physics.SyncTransforms();
             surfaces = terrain.GetComponentsInChildren<Collider>();
+            useUpperSurface = terrain.TryGetComponent<ArenaScenery>(out var scenery) &&
+                scenery.WaterSurface != null;
             markers = new WeaponMarkers();
             Vector3 center = Vector3.zero;
             float width = 1f;
@@ -141,7 +144,8 @@ namespace Vigilante8.Gameplay
                 var origin = new Vector3(near.x, b.max.y + 2f, near.z);
                 if (!surface.Raycast(new Ray(origin, Vector3.down), out var hit, b.size.y + 4f) ||
                     hit.normal.y < .55f) continue;
-                float gap = Mathf.Abs(hit.point.y - near.y);
+                // In training the water collider supports vehicles over submerged ground.
+                float gap = useUpperSurface ? -hit.point.y : Mathf.Abs(hit.point.y - near.y);
                 if (gap >= best) continue;
                 position = hit.point + Vector3.up * .95f;
                 best = gap;
