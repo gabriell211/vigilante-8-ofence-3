@@ -13,6 +13,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.dont_write_bytecode = True
 import source
+import studio
 
 
 def require(condition, reason):
@@ -97,6 +98,8 @@ def check_display_file(meta, file):
 
 
 def check_scene():
+    low, high = studio.projected_bounds()
+    require(min(*low, *(1 - high)) >= 0.05, f"Vehicle outside camera margins: {low}, {high}")
     garage = bpy.data.collections.get("03 • Garagem")
     require(garage and any(o.type == "LIGHT" for o in garage.objects), "Garage lighting missing")
     require(bpy.context.scene.camera in list(garage.objects), "Preview camera missing")

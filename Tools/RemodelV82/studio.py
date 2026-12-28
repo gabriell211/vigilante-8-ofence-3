@@ -5,6 +5,7 @@ from math import radians
 import bpy
 import geometry as g
 import hangar
+import numpy as np
 from mathutils import Vector
 
 
@@ -30,9 +31,48 @@ def bounds(objects):
 
 
 def aim(obj, point):
-    obj.rotation_euler = (
-        (Vector(point) - obj.location).to_track_quat("-Z", "Y").to_euler()
+    obj.rotation_euler = (Vector(point) - obj.location).to_track_quat("-Z", "Y").to_euler()
+
+
+def projected_bounds():
+    """Project evaluated vertices. Object bounding boxes include empty space at the tyre corners."""
+    scene = bpy.context.scene
+    cam = scene.camera
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    transform = (
+        cam.calc_matrix_camera(depsgraph, x=scene.render.resolution_x, y=scene.render.resolution_y)
+        @ cam.matrix_world.inverted()
     )
+    all_pts = []
+    for ob in next(c for c in bpy.data.collections if c.name.startswith("01 •")).objects:
+        if ob.type != "MESH":
+            continue
+        oo = ob.evaluated_get(depsgraph)
+        n = len(oo.data.vertices)
+        coords = np.empty((n, 3), dtype=np.float32)
+        oo.data.vertices.foreach_get("co", coords.ravel())
+        proj = np.asarray(transform @ oo.matrix_world)
+        pts = coords @ proj[:, :3].T + proj[:, 3]
+        all_pts.append(0.5 + pts[:, :2] / pts[:, 3:] * 0.5)
+    all_pts = np.vstack(all_pts)
+    return all_pts.min(axis=0), all_pts.max(axis=0)
+
+
+def protect_edges():
+    scene = bpy.context.scene
+    cam = scene.camera
+    cam.data.shift_x = cam.data.shift_y = 0
+    bpy.context.view_layer.update()
+    low, high = projected_bounds()
+    if min(*low, *(1 - high)) >= 0.06:
+        return
+    # Keep perspective and focus intact by shifting the sensor after fitting the largest axis.
+    ratio = scene.render.resolution_y / scene.render.resolution_x
+    scale = min(1.0, 0.858 / max(high - low))
+    cam.data.lens *= scale
+    offset = ((low + high) * 0.5 - 0.5) * scale
+    cam.data.shift_x = float(offset[0])
+    cam.data.shift_y = float(offset[1] * ratio)
 
 
 def camera(center, span, view):
@@ -55,7 +95,10 @@ def camera(center, span, view):
     cam.data.dof.focus_distance = (cam.location - target).length - 0.075 * span
     cam.data.dof.aperture_fstop = 4.87 / span
     cam.data.dof.aperture_blades = 8
+    cam.data.shift_x = cam.data.shift_y = 0
     aim(cam, target)
+    if view == "front":
+        protect_edges()
 
 
 def setup(center, span, size, samples, threads):
