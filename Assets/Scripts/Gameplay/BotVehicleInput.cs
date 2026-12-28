@@ -88,7 +88,18 @@ namespace Vigilante8.Gameplay
                 return;
             }
 
-            Vector3 local = transform.InverseTransformDirection(delta.normalized);
+            var rack = vehicle.Armament;
+            // Pick up an accessible weapon on the way, then reacquire the opponent.
+            Vector3 heading = delta;
+            if (rack != null && rack.Inventory.Count == 0 && delta.sqrMagnitude > 16f * 16f &&
+                rack.Arena.FindClosest(transform.position, false, out var pickup))
+            {
+                Vector3 detour = pickup.transform.position - transform.position;
+                detour.y = 0f;
+                if (detour.sqrMagnitude < 48f * 48f && detour.sqrMagnitude > .25f &&
+                    IsWithinAimCone(transform.forward, detour, 72f)) heading = detour;
+            }
+            Vector3 local = transform.InverseTransformDirection(heading.normalized);
             float angle = Mathf.Atan2(local.x, local.z) * Mathf.Rad2Deg;
             float steering = Mathf.Clamp(angle / 45f, -1f, 1f);
             float gas = Mathf.Abs(angle) > 115f ? 0.45f : 1f;
@@ -100,10 +111,12 @@ namespace Vigilante8.Gameplay
                 gas = 0.55f;
             }
 
-            bool aligned = Mathf.Abs(angle) < 12f;
+            bool aligned = IsWithinAimCone(transform.forward, delta, 12f);
             bool inRange = delta.sqrMagnitude < shootingRange * shootingRange;
             bool unobstructed = aligned && inRange && HasClearShot(targetDrive);
             vehicle.SetControls(gas, steering, 0f, unobstructed);
+            if (rack != null) rack.BotFire(delta.magnitude, unobstructed,
+                IsWithinAimCone(-transform.forward, delta, 42f));
         }
 
         private bool TryFindBlockingObstacle(out RaycastHit nearest)

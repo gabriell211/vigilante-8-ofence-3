@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using Vigilante8.Content;
 
 namespace Vigilante8.Gameplay
 {
@@ -29,6 +30,7 @@ namespace Vigilante8.Gameplay
         public float Health { get; private set; }
         public bool IsAlive => Health > 0f;
         public bool HasWeapon => muzzle != null && projectilePrefab != null;
+        internal VehicleArmament Armament { get; set; }
         private Rigidbody body;
         private float throttle;
         private float steer;
@@ -192,6 +194,12 @@ namespace Vigilante8.Gameplay
                 float reverse = localVelocity.z < -0.5f ? -1f : 1f;
                 body.MoveRotation(body.rotation * Quaternion.Euler(
                     0f, steer * turningSpeed * steeringFactor * reverse * Time.fixedDeltaTime, 0f));
+            }
+
+            if (Armament != null)
+            {
+                Armament.Primary(firing);
+                return;
             }
 
             bool shouldShoot = firing && HasWeapon && Time.time >= nextShot;
