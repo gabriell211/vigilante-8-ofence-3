@@ -1,0 +1,948 @@
+{
+  "materials": [
+    {
+      "name": "Brasa_Copper",
+      "color": [
+        0.765,
+        0.103,
+        0.009,
+        1.0
+      ],
+      "metallic": 0.48,
+      "smoothness": 0.775,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Brasa_Detail",
+      "color": [
+        0.36,
+        0.036,
+        0.004,
+        1.0
+      ],
+      "metallic": 0.48,
+      "smoothness": 0.73,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "GT_Amber",
+      "color": [
+        0.88,
+        0.16,
+        0.004,
+        1.0
+      ],
+      "metallic": 0.35,
+      "smoothness": 0.79,
+      "emission": [
+        0.73,
+        0.105,
+        0.002
+      ]
+    },
+    {
+      "name": "GT_Brake",
+      "color": [
+        0.56,
+        0.028,
+        0.007,
+        1.0
+      ],
+      "metallic": 0.48,
+      "smoothness": 0.72,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "GT_BrushedIron",
+      "color": [
+        0.19,
+        0.18,
+        0.153,
+        1.0
+      ],
+      "metallic": 0.77,
+      "smoothness": 0.61,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "GT_Chrome",
+      "color": [
+        0.63,
+        0.67,
+        0.7,
+        1.0
+      ],
+      "metallic": 0.96,
+      "smoothness": 0.835,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "GT_Emboss",
+      "color": [
+        0.083,
+        0.079,
+        0.071,
+        1.0
+      ],
+      "metallic": 0.06,
+      "smoothness": 0.49,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "GT_Graphite",
+      "color": [
+        0.019,
+        0.022,
+        0.025,
+        1.0
+      ],
+      "metallic": 0.52,
+      "smoothness": 0.7,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "GT_Gunmetal",
+      "color": [
+        0.11,
+        0.124,
+        0.13,
+        1.0
+      ],
+      "metallic": 0.83,
+      "smoothness": 0.745,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "GT_Ivory",
+      "color": [
+        0.81,
+        0.755,
+        0.56,
+        1.0
+      ],
+      "metallic": 0.18,
+      "smoothness": 0.72,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "GT_Leather",
+      "color": [
+        0.034,
+        0.021,
+        0.015,
+        1.0
+      ],
+      "metallic": 0.02,
+      "smoothness": 0.48,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "GT_Privacy",
+      "color": [
+        0.012,
+        0.031,
+        0.042,
+        1.0
+      ],
+      "metallic": 0.24,
+      "smoothness": 0.855,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "GT_Projector",
+      "color": [
+        0.52,
+        0.49,
+        0.397,
+        1.0
+      ],
+      "metallic": 0.34,
+      "smoothness": 0.85,
+      "emission": [
+        2.8,
+        2.16,
+        1.49
+      ]
+    },
+    {
+      "name": "GT_Rubber",
+      "color": [
+        0.014,
+        0.016,
+        0.018,
+        1.0
+      ],
+      "metallic": 0.025,
+      "smoothness": 0.42,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "GT_Ruby",
+      "color": [
+        0.39,
+        0.002,
+        0.004,
+        1.0
+      ],
+      "metallic": 0.25,
+      "smoothness": 0.79,
+      "emission": [
+        0.34,
+        0.001,
+        0.002
+      ]
+    },
+    {
+      "name": "GT_Shadow",
+      "color": [
+        0.004,
+        0.005,
+        0.006,
+        1.0
+      ],
+      "metallic": 0.1,
+      "smoothness": 0.49,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "GT_Sidewall",
+      "color": [
+        0.027,
+        0.028,
+        0.029,
+        1.0
+      ],
+      "metallic": 0.03,
+      "smoothness": 0.54,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Highway Amber reflector",
+      "color": [
+        0.96,
+        0.274,
+        0.022,
+        1.0
+      ],
+      "metallic": 0.19,
+      "smoothness": 0.73,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Highway Basalt and bitumen",
+      "color": [
+        0.078,
+        0.073,
+        0.069,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.22,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Highway Cable",
+      "color": [
+        0.018,
+        0.015,
+        0.012,
+        1.0
+      ],
+      "metallic": 0.39,
+      "smoothness": 0.34,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Highway Chalk paint",
+      "color": [
+        0.71,
+        0.695,
+        0.629,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.22,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Highway Chrome yellow",
+      "color": [
+        0.91,
+        0.49,
+        0.034,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.22,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Highway Crack sealant",
+      "color": [
+        0.027,
+        0.025,
+        0.025,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.44,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Highway Creosote",
+      "color": [
+        0.124,
+        0.071,
+        0.04,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.16,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Highway Dusty shoulder",
+      "color": [
+        0.132,
+        0.108,
+        0.081,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.22,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Highway Galvanized steel",
+      "color": [
+        0.328,
+        0.319,
+        0.294,
+        1.0
+      ],
+      "metallic": 0.73,
+      "smoothness": 0.57,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Highway Gravel 0",
+      "color": [
+        0.21,
+        0.144,
+        0.092,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.3,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Highway Gravel 1",
+      "color": [
+        0.33,
+        0.216,
+        0.127,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.3,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Highway Gravel 2",
+      "color": [
+        0.097,
+        0.079,
+        0.056,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.3,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Highway Gravel 3",
+      "color": [
+        0.062,
+        0.053,
+        0.05,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.3,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Highway Oxidized iron",
+      "color": [
+        0.089,
+        0.071,
+        0.056,
+        1.0
+      ],
+      "metallic": 0.62,
+      "smoothness": 0.44,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Highway Porcelain",
+      "color": [
+        0.114,
+        0.148,
+        0.129,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.74,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Highway Porcelain white",
+      "color": [
+        0.762,
+        0.71,
+        0.618,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.57,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Highway Repaved section",
+      "color": [
+        0.055,
+        0.052,
+        0.049,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.22,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Highway Safety yellow",
+      "color": [
+        0.84,
+        0.49,
+        0.043,
+        1.0
+      ],
+      "metallic": 0.11,
+      "smoothness": 0.52,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Highway Traffic black",
+      "color": [
+        0.011,
+        0.01,
+        0.008,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.52,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Highway Tyre rubber",
+      "color": [
+        0.043,
+        0.041,
+        0.039,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.22,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Highway Worn rubber",
+      "color": [
+        0.061,
+        0.057,
+        0.054,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.22,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Serra_Agave",
+      "color": [
+        0.056,
+        0.079,
+        0.043,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.1,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Serra_Arenito",
+      "color": [
+        0.35,
+        0.113,
+        0.045,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.1,
+      "emission": [
+        0.04018,
+        0.04674,
+        0.05822
+      ]
+    },
+    {
+      "name": "Serra_Argila",
+      "color": [
+        0.26,
+        0.116,
+        0.073,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.1,
+      "emission": [
+        0.06272,
+        0.07296,
+        0.09088
+      ]
+    },
+    {
+      "name": "Serra_Artemisia",
+      "color": [
+        0.115,
+        0.107,
+        0.043,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.1,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Serra_Basalto",
+      "color": [
+        0.112,
+        0.076,
+        0.053,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.1,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Serra_Capim",
+      "color": [
+        0.35,
+        0.212,
+        0.066,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.1,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Serra_Cordilheira_0",
+      "color": [
+        0.191,
+        0.133,
+        0.119,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.1,
+      "emission": [
+        0.0931,
+        0.1083,
+        0.1349
+      ]
+    },
+    {
+      "name": "Serra_Cordilheira_1",
+      "color": [
+        0.156,
+        0.151,
+        0.165,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.1,
+      "emission": [
+        0.1519,
+        0.1767,
+        0.2201
+      ]
+    },
+    {
+      "name": "Serra_Cordilheira_2",
+      "color": [
+        0.211,
+        0.212,
+        0.246,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.1,
+      "emission": [
+        0.2107,
+        0.2451,
+        0.3053
+      ]
+    },
+    {
+      "name": "Serra_Folha",
+      "color": [
+        0.219,
+        0.177,
+        0.058,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.1,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Serra_Galho",
+      "color": [
+        0.093,
+        0.052,
+        0.024,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.1,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Serra_Iuca",
+      "color": [
+        0.104,
+        0.124,
+        0.052,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.1,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Serra_Ocre",
+      "color": [
+        0.421,
+        0.158,
+        0.069,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.1,
+      "emission": [
+        0.04018,
+        0.04674,
+        0.05822
+      ]
+    },
+    {
+      "name": "Serra_Palha",
+      "color": [
+        0.56,
+        0.348,
+        0.123,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.1,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Serra_Quartzo",
+      "color": [
+        0.47,
+        0.304,
+        0.188,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.1,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Serra_Salvia",
+      "color": [
+        0.174,
+        0.16,
+        0.083,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.1,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Serra_Seixo",
+      "color": [
+        0.24,
+        0.135,
+        0.078,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.1,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Serra_Semente",
+      "color": [
+        0.208,
+        0.111,
+        0.046,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.1,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Serra_Siltito",
+      "color": [
+        0.315,
+        0.15,
+        0.096,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.1,
+      "emission": [
+        0.06272,
+        0.07296,
+        0.09088
+      ]
+    },
+    {
+      "name": "Serra_Talude",
+      "color": [
+        0.301,
+        0.135,
+        0.07,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.1,
+      "emission": [
+        0.01764,
+        0.02052,
+        0.02556
+      ]
+    },
+    {
+      "name": "Serra_Terra",
+      "color": [
+        0.345,
+        0.193,
+        0.101,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.1,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ]
+}
