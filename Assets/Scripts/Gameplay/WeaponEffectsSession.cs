@@ -26,6 +26,8 @@ namespace Vigilante8.Gameplay
         private readonly List<VehicleDrive> cars = new();
         private readonly List<Effect> active = new();
         private readonly HashSet<VehicleDrive> chained = new();
+        private readonly Dictionary<ArenaBreakable, Vector3> coneHits = new();
+        private ArenaDestruction destruction;
         private RaycastHit[] intersections = new RaycastHit[16];
         private WeaponEffectsVisuals fx;
         private PhysicsScene physicsScene;
@@ -33,6 +35,7 @@ namespace Vigilante8.Gameplay
         private void Awake()
         {
             fx = new WeaponEffectsVisuals(transform);
+            TryGetComponent(out destruction);
             physicsScene = gameObject.scene.GetPhysicsScene();
         }
 
@@ -252,12 +255,18 @@ namespace Vigilante8.Gameplay
             float push, Color tint, bool flame = false)
         {
             Vector3 start = owner.transform.position;
+            coneHits.Clear();
             int rays = dot > 0.99f ? 0 : 3;
             for (int i = -rays; i <= rays; ++i)
             {
                 float yaw = i * Mathf.Acos(dot) * Mathf.Rad2Deg / 3f;
                 var end = start + Quaternion.AngleAxis(yaw, Vector3.up) * axis * length;
-                if (Trace(start, end, owner, true, out var hit, out _)) end = hit.point;
+                if (Trace(start, end, owner, true, out var hit, out _))
+                {
+                    end = hit.point;
+                    var obstacle = hit.collider.GetComponentInParent<ArenaBreakable>();
+                    if (obstacle != null) coneHits[obstacle] = end;
+                }
                 if (flame)
                 {
                     var hot = Vector3.Lerp(start, end, 0.56f);
@@ -274,6 +283,9 @@ namespace Vigilante8.Gameplay
                     Clear(start, other.transform.position, owner))
                     Hit(other, owner, damage, delta.normalized * push);
             }
+            // Seven visual rays still carry a single dose per object.
+            foreach (var contact in coneHits)
+                contact.Key.ApplyDamage(Mathf.CeilToInt(damage), contact.Value);
         }
 
         private void FixedUpdate()
@@ -333,32 +345,33 @@ namespace Vigilante8.Gameplay
             if (e.pattern == Pattern.Airstrike) fx.Ring(next, 1.3f, e.tint, 0.07f);
             if (!collision && e.age < e.duration) return true;
             if (!collision && e.pattern != Pattern.Mortar && e.pattern != Pattern.Airstrike) return false;
+            var scenery = collision && victim == null ? hit.collider.GetComponentInParent<ArenaBreakable>() : null;
             switch (e.pattern)
             {
                 case Pattern.Primary:
                     if (victim != null) Hit(victim, e.owner, 2f, Vector3.zero);
+                    else if (scenery != null) scenery.ApplyDamage(2, hit.point);
                     break;
                 case Pattern.Cannon:
                 case Pattern.Slug:
                 case Pattern.Burst:
                     fx.Ring(next, 0.8f, e.tint);
-                    if (victim != null)
-                    {
-                        float damage = e.pattern == Pattern.Burst ? 3f : e.pattern == Pattern.Slug ? 41f : 26f;
-                        Hit(victim, e.owner, damage, e.velocity.normalized * (damage / 3f));
-                    }
+                    int damage = e.pattern == Pattern.Burst ? 3 : e.pattern == Pattern.Slug ? 41 : 26;
+                    if (victim != null) Hit(victim, e.owner, damage, e.velocity.normalized * (damage / 3f));
+                    else if (scenery != null) scenery.ApplyDamage(damage, hit.point);
                     break;
-                case Pattern.Rocket: Blast(e, 4.2f, 20f, 6f, victim); break;
-                case Pattern.Missile: Blast(e, 3.8f, 23f, 5f, victim); break;
-                case Pattern.Mortar: Blast(e, 7.5f, 34f, 10f, victim); break;
-                case Pattern.Airstrike: Blast(e, 5f, 19f, 5f, victim); break;
-                case Pattern.Salvo: Blast(e, 3.2f, 13f, 3f, victim); break;
-                case Pattern.Magnet: Blast(e, 13f, 34f, -17f, victim); break;
+                case Pattern.Rocket: Blast(e, 4.2f, 20f, 6f, victim, scenery); break;
+                case Pattern.Missile: Blast(e, 3.8f, 23f, 5f, victim, scenery); break;
+                case Pattern.Mortar: Blast(e, 7.5f, 34f, 10f, victim, scenery); break;
+                case Pattern.Airstrike: Blast(e, 5f, 19f, 5f, victim, scenery); break;
+                case Pattern.Salvo: Blast(e, 3.2f, 13f, 3f, victim, scenery); break;
+                case Pattern.Magnet: Blast(e, 13f, 34f, -17f, victim, scenery); break;
             }
             return false;
         }
 
-        private void Blast(Effect e, float radius, float damage, float impulse, VehicleDrive direct = null)
+        private void Blast(Effect e, float radius, float damage, float impulse,
+            VehicleDrive direct = null, ArenaBreakable scenery = null)
         {
             if (e.pattern is Pattern.Rocket or Pattern.Missile or Pattern.Mine or Pattern.Mortar or
                 Pattern.Salvo or Pattern.Airstrike) fx.Flash(e.position, e.tint);
@@ -375,6 +388,8 @@ namespace Vigilante8.Gameplay
                 float lift = e.pattern == Pattern.Exhaust ? 0f : 1.8f;
                 Hit(other, e.owner, damage * weight, (direction * impulse + Vector3.up * lift) * weight);
             }
+            if (destruction != null || TryGetComponent(out destruction))
+                destruction.DamageArea(e.position, radius, damage, scenery);
         }
 
         private bool Cable(Effect e)
@@ -459,6 +474,8 @@ namespace Vigilante8.Gameplay
                     break;
                 case Pattern.Freeze:
                     fx.Ring(e.position, 9f, Ice);
+                    if (destruction != null || TryGetComponent(out destruction))
+                        destruction.DamageArea(e.position, 9f, 4f);
                     foreach (var car in cars)
                     {
                         if (!Member(car) || car == e.owner || (car.transform.position - e.position).sqrMagnitude > 81f ||

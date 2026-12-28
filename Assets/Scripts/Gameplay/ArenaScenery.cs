@@ -21,7 +21,7 @@ namespace Vigilante8.Gameplay
         public MeshCollider Floor { get; private set; }
         public MeshCollider WaterSurface { get; private set; }
         public bool UsesSourceGeometry { get; private set; }
-        // V8M1 batches all scene objects sharing a texture into one renderer.
+        // Number of source batches. StructureCount tracks individual damage pivots.
         public int InstanceCount { get; private set; }
         public Vector3[] Starts { get; private set; }
 

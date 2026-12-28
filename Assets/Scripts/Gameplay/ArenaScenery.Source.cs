@@ -57,13 +57,23 @@ namespace Vigilante8.Gameplay
                     start.z > area.min.z && start.z < area.max.z);
 
             // Remove replaced faces before any renderer or physics shape sees the mesh.
-            var extras = ReadDetails(name, blocks);
+            var extras = ReadDetails(name, blocks, out var hidden);
             // WeaponArena gathers the terrain and any traversable water underneath this
             // transform. Keep props and the four boundary walls in a sibling hierarchy.
             var detail = new GameObject("Estruturas • " + name).transform;
             detail.SetParent(transform.parent, false);
+            ArenaBreakable[] items = null;
             foreach (var (layer, mesh, material) in blocks)
             {
+                if (layer == Layer.Structures)
+                {
+                    items = ReadDamage(name, detail, mesh, material, hidden);
+                    if (items != null)
+                    {
+                        InstanceCount++;
+                        continue;
+                    }
+                }
                 var target = gameObject;
                 if (layer != Layer.Ground)
                 {
@@ -86,7 +96,12 @@ namespace Vigilante8.Gameplay
                     if (layer == Layer.Water) WaterSurface = collider;
                 }
             }
-            if (extras != null) PlaceDetails(detail, extras);
+            if (extras != null) PlaceDetails(detail, items, extras);
+            if (items != null)
+            {
+                var events = transform.parent.GetComponent<ArenaDestruction>();
+                foreach (var item in items) events.Register(item);
+            }
             BuildPerimeter(detail, area);
             var sky = MaterialFor("Horizon", "Céu • " + name);
             gameObject.AddComponent<ArenaLight>().Apply(sky, horizon, zenith, solar,

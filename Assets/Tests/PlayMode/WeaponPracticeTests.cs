@@ -43,6 +43,7 @@ namespace Vigilante8.PlayModeTests
             var cars = OfficialMenuSelections.Cars(roster, "v82");
             var maps = OfficialMenuSelections.Arenas(roster, "v82");
             var seen = new HashSet<string>();
+            int totalStructures = 0, rewards = 0;
             for (int i = 0; i < maps.Length; i++)
             {
                 var beforeSky = RenderSettings.skybox;
@@ -86,26 +87,39 @@ namespace Vigilante8.PlayModeTests
                         out var sample, 4), Is.True);
                     Assert.That(sample.normal.y, Is.GreaterThan(.99f));
                 }
-                var structures = root.GetComponentsInChildren<MeshCollider>()
-                    .Where(c => !surfaces.Contains(c) && c.GetComponent<MeshRenderer>() != null).ToArray();
-                Assert.That(structures, Is.Not.Empty, maps[i].id);
-                foreach (var block in structures)
+                var structures = root.GetComponentsInChildren<ArenaBreakable>();
+                Assert.That(world.StructureCount, Is.InRange(73, 135), maps[i].id);
+                Assert.That(structures.Length, Is.EqualTo(world.StructureCount));
+                totalStructures += structures.Length;
+                Assert.That(structures.Select(item => item.HeadIndex), Is.Unique);
+                Assert.That(root.GetComponent<ArenaDestruction>(), Is.Not.Null);
+                var extras = new List<MeshRenderer>();
+                foreach (var item in structures)
                 {
-                    Assert.That(block.sharedMesh, Is.SameAs(block.GetComponent<MeshFilter>().sharedMesh));
-                    Assert.That(block.GetComponent<MeshRenderer>().sharedMaterial.GetFloat("_UseAtlas"), Is.EqualTo(1f));
+                    Assert.That("v82_" + item.Stage, Is.EqualTo(maps[i].id));
+                    Assert.That(item.Solid, Is.Not.Null, item.SourceName);
+                    Assert.That(item.Solid.GetComponentInParent<ArenaBreakable>(), Is.SameAs(item));
+                    Assert.That(item.Health, Is.EqualTo(item.MaxHealth));
+                    Assert.That(item.HitBounds.size.sqrMagnitude, Is.GreaterThan(0f));
+                    if (item.Solid is MeshCollider solid)
+                    {
+                        Assert.That(solid.sharedMesh, Is.SameAs(item.OriginalMesh.sharedMesh));
+                        Assert.That(solid.GetComponent<MeshRenderer>().sharedMaterial.GetFloat("_UseAtlas"), Is.EqualTo(1f));
+                    }
+                    else
+                    {
+                        Assert.That(item.Solid, Is.TypeOf<BoxCollider>());
+                        Assert.That(item.GetComponentInChildren<MeshRenderer>(), Is.Not.Null);
+                    }
+                    extras.AddRange(item.GetComponentsInChildren<MeshRenderer>()
+                        .Where(r => r.sharedMaterial.GetFloat("_UseAtlas") == 0f));
                 }
-                var details = structures[0].transform.parent.Find("Detalhes");
                 Assert.That(world.DetailInstanceCount, Is.InRange(1, 2048), maps[i].id);
-                Assert.That(details, Is.Not.Null);
-                Assert.That(details.childCount, Is.EqualTo(world.DetailInstanceCount));
-                Assert.That(details.GetComponentsInChildren<Collider>(), Is.Empty);
-                var renderers = details.GetComponentsInChildren<MeshRenderer>();
-                Assert.That(renderers.Length, Is.EqualTo(world.DetailInstanceCount));
-                var finish = renderers[0].sharedMaterial;
+                Assert.That(extras.Count, Is.EqualTo(world.DetailInstanceCount));
+                var finish = extras[0].sharedMaterial;
                 Assert.That(finish.shader.name, Is.EqualTo("V82/Landscape"));
-                Assert.That(finish.GetFloat("_UseAtlas"), Is.Zero);
-                Assert.That(renderers.All(r => r.sharedMaterial == finish && r.transform.localScale == Vector3.one
-                    && r.GetComponent<MeshFilter>().sharedMesh != null), Is.True);
+                Assert.That(extras.All(r => r.sharedMaterial == finish && r.transform.localScale == Vector3.one
+                    && r.GetComponent<Collider>() == null && r.GetComponent<MeshFilter>().sharedMesh != null), Is.True);
                 Assert.That(world.Starts.Length, Is.EqualTo(4));
                 Assert.That(RenderSettings.skybox.shader.name, Is.EqualTo("V82/Horizon"));
                 var floorMaterial = world.Floor.GetComponent<MeshRenderer>().sharedMaterial;
@@ -114,6 +128,8 @@ namespace Vigilante8.PlayModeTests
                 Assert.That(floorMaterial.GetTexture("_BaseMap").wrapMode, Is.EqualTo(TextureWrapMode.Clamp));
                 foreach (var socket in layout.Points.Concat(layout.FixedPoints))
                     Assert.That(socket.TryProject(world.Floor, out _), Is.True, maps[i].id);
+                if (maps[i].id == "v82_meteor_crater") CheckDamageStages(structures);
+                rewards += CheckReveals(structures, layout, arena);
                 yield return new WaitForFixedUpdate();
                 Object.Destroy(root);
                 yield return null;
@@ -123,6 +139,67 @@ namespace Vigilante8.PlayModeTests
                 Assert.That(arena == null && player == null, Is.True);
             }
             Assert.That(seen.Count, Is.EqualTo(18));
+            Assert.That(totalStructures, Is.EqualTo(864));
+            Assert.That(rewards, Is.EqualTo(15));
+        }
+
+        private static int CheckReveals(ArenaBreakable[] structures, V82PickupLayout layout, WeaponArena arena)
+        {
+            int count = 0;
+            int originalSupply = arena.ActiveSupply;
+            foreach (var item in structures)
+            {
+                if (!layout.TryGetLockedHead(item.ObjectId, out var site)) continue;
+                string marker = site.AllowsPickup(0) ? "Reparo" :
+                    site.AllowsPickup(8) ? "Rodas marítimas" : "Rodas aéreas";
+                int Matches() => site.WeaponMask != 0
+                    ? arena.Items.Count(p => p.Group == item.ObjectId && site.AllowsWeapon((int)p.Kind))
+                    : arena.transform.Cast<Transform>().Count(t => t.name == marker);
+                int before = Matches();
+                item.ApplyDamage(item.Health + 1, item.HitBounds.center);
+                Assert.That(item.Destroyed, Is.True, item.SourceName);
+                Assert.That(Matches(), Is.EqualTo(before + 1), item.SourceName);
+                item.ApplyDamage(1, item.transform.position);
+                Assert.That(Matches(), Is.EqualTo(before + 1), "Duplicate reward on " + item.SourceName);
+                count++;
+            }
+            Assert.That(arena.ActiveSupply, Is.EqualTo(originalSupply));
+            return count;
+        }
+
+        private static void CheckDamageStages(ArenaBreakable[] structures)
+        {
+            var plant = structures.First(item => item.SourceName == "Cactus1");
+            var point = plant.HitBounds.center;
+            Assert.That(plant.MaxHealth, Is.EqualTo(45));
+            Assert.That(plant.OriginalMesh, Is.Null);
+            plant.ApplyDamage(45, point);
+            Assert.That(plant.Health, Is.Zero);
+            Assert.That(plant.Destroyed, Is.False);
+            plant.ApplyDamage(1, point);
+            Assert.That(plant.Destroyed, Is.True);
+            Assert.That(plant.gameObject.activeInHierarchy, Is.True);
+            Assert.That(plant.GetComponentsInChildren<Collider>(), Is.Empty);
+            Assert.That(plant.GetComponentsInChildren<Renderer>(), Is.Empty);
+
+            var rail = structures.First(item => item.SourceName == "Railing");
+            rail.ForceStage();
+            Assert.That(rail.DamageStage, Is.EqualTo(1));
+            Assert.That(rail.Health, Is.EqualTo(rail.MaxHealth));
+            Assert.That(rail.Destroyed, Is.False);
+            Assert.That(rail.ActiveMesh.sharedMesh.name, Is.EqualTo("TMD 114"));
+            Assert.That(rail.OriginalMesh.gameObject.activeSelf, Is.False);
+            rail.ForceStage();
+            Assert.That(rail.DamageStage, Is.EqualTo(2));
+            Assert.That(rail.Destroyed, Is.True);
+            Assert.That(rail.ActiveMesh, Is.Null);
+            Assert.That(rail.GetComponentsInChildren<Collider>(), Is.Empty);
+
+            var tunnel = structures.First(item => item.SourceName == "MineEntry");
+            tunnel.ApplyDamage(int.MaxValue, tunnel.HitBounds.center);
+            Assert.That(tunnel.IsDestructible, Is.False);
+            Assert.That(tunnel.Destroyed, Is.False);
+            Assert.That(tunnel.Solid.gameObject.activeSelf, Is.True);
         }
     }
 }

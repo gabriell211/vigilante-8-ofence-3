@@ -17,14 +17,14 @@ from source_archives import open_sources
 from world_source import ORDER, World, continuous
 
 VIEWS = {
-    "meteor_crater": ((6254, 8404, -209), (6402, 8218, -261), 33),
-    "winter_games": ((5857, 8708, -48), (5490, 8786, -94), 28),
-    "ghastly_bayou": ((6094, 7922, -225), (5973, 8137, -276), 39),
-    "launch_site": ((5736, 8356, -217), (5913, 8535, -229), 30),
-    "steel_mill": ((6199, 9459, -193), (6392, 9298, -265), 34),
-    "nuclear_plant": ((6220, 8635, -142), (5855, 8333, -201), 30),
-    "alaskan_pipeline": ((8328, 7053, -201), (8610, 6900, -265), 35),
-    "pacific_harbor": ((5631, 8474, -238), (5790, 8584, -255), 30),
+    "meteor_crater": ((6298, 8355, -251), (6391, 8219, -241), 35),
+    "winter_games": ((5811, 8681, -117), (5490, 8786, -99), 25),
+    "ghastly_bayou": ((6076, 7964, -249), (5977, 8137, -268), 39),
+    "launch_site": ((5758, 8363, -255), (5913, 8535, -226), 28),
+    "steel_mill": ((6242, 9419, -220), (6392, 9298, -245), 32),
+    "nuclear_plant": ((6170, 8595, -216), (5855, 8333, -185), 32),
+    "alaskan_pipeline": ((8425, 7065, -249), (8610, 6900, -274), 33),
+    "pacific_harbor": ((5631, 8474, -243), (5790, 8584, -255), 29),
 }
 
 
@@ -287,6 +287,7 @@ def configure(sc, world, group, samples):
     sc.cycles.use_adaptive_sampling = True
     sc.cycles.samples = samples
     sc.cycles.max_bounces = 4
+    sc.cycles.volume_bounces = 2
     sc.cycles.transparent_max_bounces = 16
     sc.render.resolution_percentage = 100
     sc.render.image_settings.file_format = "PNG"
@@ -348,6 +349,12 @@ def build(world, args):
         obj.empty_display_size = 1.5
     configure(sc, world, photography, args.samples)
     full, plan = cameras(world, sc, photography)
+    if not args.draft:
+        from cinema import architecture
+        from photoreal import atmosphere_pass
+
+        atmosphere_pass(world, sc, collection("08  ·  Ambiente natural"))
+        architecture(world, roots, collection("09  ·  Arquitetura e iluminação local"))
     sc.render.resolution_x, sc.render.resolution_y = args.width, args.width * 9 // 16
     bpy.context.view_layer.objects.active = land
     bpy.context.view_layer.update()

@@ -133,6 +133,22 @@ namespace Vigilante8.Gameplay
             return !string.IsNullOrEmpty(stageId) && Stages.TryGetValue(stageId, out layout);
         }
 
+        /// <summary>Find the authored locked group, never an alternative or fixed item.</summary>
+        public bool TryGetLockedHead(int objectId, out V82PickupPoint point)
+        {
+            for (int i = 0; i < Points.Count; i++)
+            {
+                var candidate = Points[i];
+                if (candidate.GroupId == objectId && candidate.IsGroupHead && candidate.InitiallyBlocked)
+                {
+                    point = candidate;
+                    return true;
+                }
+            }
+            point = default;
+            return false;
+        }
+
         /// <summary>Only the head of group 256 is tried before normal replenishment.</summary>
         public bool TryGetOpeningWeapon(out V82PickupPoint point)
         {

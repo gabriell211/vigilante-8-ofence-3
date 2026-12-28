@@ -27,6 +27,9 @@ class Placement:
     kind: int = 0
     flags: int = 0
     angles: tuple[int, int, int] = (0, 0, 0)
+    health: int = 0
+    head_index: int = -1
+    tag: int = 0
 
 
 _HEAD = struct.Struct(">bBhIiiihhhhhI")
@@ -74,9 +77,9 @@ def load_placements(stage, sources, divisor=10000):
     if len(matches) != 1:
         raise ValueError(f"Missing or ambiguous XOBF00 slot in {scene_path}")
     placements = []
-    for entry in _entries(scene, "objData"):
+    for head_index, entry in enumerate(_entries(scene, "objData")):
         data = _head(bytes.fromhex(entry.removeprefix("  - buffer: ")))
-        _, kind, oid, flags, x, y, z, rx, ry, rz, slot, index, _ = _HEAD.unpack_from(data)
+        tag, kind, oid, flags, x, y, z, rx, ry, rz, slot, index, health = _HEAD.unpack_from(data)
         # Kinds 5/6 are spawn references and logic points, not initial meshes.
         if slot != matches[0] or kind not in (0, 2, 3, 4):
             continue
@@ -85,5 +88,19 @@ def load_placements(stage, sources, divisor=10000):
         position = to_blender((x, y - 0x100000, z), divisor)
         angles = (rx, ry, rz)
         name = data[_HEAD.size :].rstrip(b"\0").decode("ascii")
-        placements.append(Placement(index, position, rotation_matrix(angles), name, oid, kind, flags, angles))
+        placements.append(
+            Placement(
+                index,
+                position,
+                rotation_matrix(angles),
+                name,
+                oid,
+                kind,
+                flags,
+                angles,
+                health & 0xFFFF,
+                head_index,
+                tag,
+            )
+        )
     return placements

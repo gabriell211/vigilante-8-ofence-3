@@ -24,6 +24,8 @@ namespace Vigilante8.Gameplay
         private readonly List<VehicleArmament> participants = new();
         private readonly System.Random random = new();
         private V82PickupLayout layout;
+        private Transform authoredTerrain;
+        private readonly HashSet<int> revealedGroups = new();
         private WeaponMarkers markers;
         private Collider[] surfaces;
         private bool useUpperSurface;
@@ -51,6 +53,7 @@ namespace Vigilante8.Gameplay
         {
             if (Running || Player == null || terrain == null || !terrain.IsChildOf(transform) ||
                 !V82PickupLayout.TryGet(stageId, out layout)) throw new InvalidOperationException("Invalid weapon arena");
+            authoredTerrain = course ? null : terrain;
             Physics.SyncTransforms();
             surfaces = terrain.GetComponentsInChildren<Collider>();
             useUpperSurface = terrain.TryGetComponent<ArenaScenery>(out var scenery) &&
@@ -132,7 +135,7 @@ namespace Vigilante8.Gameplay
             nextCheck = Time.time + layout.RefillIntervalTicks / TickRate;
         }
 
-        private bool Ground(Vector3 near, out Vector3 position)
+        internal bool Ground(Vector3 near, out Vector3 position)
         {
             position = default;
             float best = float.PositiveInfinity;
@@ -249,6 +252,31 @@ namespace Vigilante8.Gameplay
             }
             item.gameObject.SetActive(false);
             Destroy(item.gameObject);
+        }
+
+        // As in FUN_327CC a matching group takes precedence over the random drop.
+        // A matched group already resolved by another hit must never pay twice.
+        internal bool RevealGroup(int id, out int pickup, out Vector3 location)
+        {
+            pickup = -1;
+            location = default;
+            if (!Running || authoredTerrain == null || !headMasks.ContainsKey(id)) return false;
+            if (!layout.TryGetLockedHead(id, out var point) || revealedGroups.Contains(id)) return true;
+            if (!Ground(authoredTerrain.TransformPoint(point.LocalPosition), out location)) return true;
+            revealedGroups.Add(id);
+            if (point.WeaponMask != 0)
+                SpawnSite(new Site { Point = point, Position = location }, AllWeapons, false);
+            else if (point.AllowsPickup(0)) pickup = 0;
+            else if (point.AllowsPickup(7)) pickup = 7;
+            else if (point.AllowsPickup(8)) pickup = 8;
+            return true;
+        }
+
+        internal void SceneryDrop(Vector3 position)
+        {
+            if (!Running || !Ground(position, out var at)) return;
+            // Limit random salvage to the six regular weapons supported by the training inventory.
+            Spawn(at, 0, (WeaponKind)random.Next(1, 7), 0, false, false, null);
         }
 
         internal void Drop(VehicleArmament car, WeaponStack stack, Vector3 direction)

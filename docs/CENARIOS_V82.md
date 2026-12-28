@@ -1,6 +1,6 @@
 # Os oito mapas de treino de 2nd Offense
 
-No Editor, abra **Garagem → Escolher arena**, escolha um carro de **2nd Offense** e uma arena V82 e confirme **Treino de armas**. O menu **Catálogo → Arenas** abre o mesmo painel. As prévias vêm das novas cenas do Blender. O jogo carrega os terrenos, as estruturas, as vias e os detalhes visuais em dois lotes por fase.
+No Editor, abra **Garagem → Escolher arena**, escolha um carro de **2nd Offense** e uma arena V82 e confirme **Treino de armas**. O menu **Catálogo → Arenas** abre o mesmo painel. As prévias vêm das novas cenas do Blender. O jogo carrega o terreno, as vias, os detalhes de arquitetura e os estados de dano de cada estrutura da fase.
 
 | Seleção | Mapa | Origem da cena | Objetos visíveis | Entroncamentos |
 | --- | --- | --- | ---: | ---: |
@@ -23,9 +23,15 @@ As câmeras, o acabamento arquitetônico, a vegetação volumétrica e o horizon
 
 ## Jogabilidade e limites
 
-Os [560 pontos de coleta](ARMAS_V82.md) mantêm as coordenadas horizontais. No treino, a água de seis mapas usa a cota de inicialização do cenário e oferece uma superfície plana transitável. A coleta usa o apoio mais alto entre água e solo. As estruturas têm colisão estática separada. A vegetação de detalhe e o acabamento não acrescentam colisores. Os quatro pontos iniciais por mapa partem dos marcadores negativos de cada cena. Para evitar desníveis, obstáculos, água ou itens sob o veículo, 10 das 32 posições mudaram de lugar, em até 56,6 m. Os 64 marcadores de origem permanecem nas cenas editáveis.
+Os [560 pontos de coleta](ARMAS_V82.md) mantêm as coordenadas horizontais. No treino, a água de seis mapas usa a cota de inicialização do cenário e oferece uma superfície plana transitável. A coleta usa o apoio mais alto entre água e solo. Cada estrutura acompanha o estado da própria malha de colisão. Os troncos de 206 plantas substituídas têm volumes de impacto. O acabamento não cria colisores duplicados. Os quatro pontos iniciais por mapa partem dos marcadores negativos de cada cena. Para evitar desníveis, obstáculos, água ou itens sob o veículo, 10 das 32 posições mudaram de lugar, em até 56,6 m. Os 64 marcadores de origem permanecem nas cenas editáveis.
 
-A conversão representa o cenário estático inicial. Eventos, destruição, animações, veículos especiais de fase, geração posterior de objetos e a física original de flutuação ainda não foram portados. A validação de dirigibilidade, desempenho, iluminação e efeitos de combate requer o Editor Unity com dispositivo gráfico. O projeto tem como alvo o Windows. Não há build para PS5.
+Os arquivos do Blender mantêm as malhas de origem. A coleção 08 reúne elementos naturais, com relevo, seixos e gramíneas, conforme o bioma. A coleção 09 acrescenta acabamento local nos marcos principais e luzes de cena. No Unity, 61 modelos de arquitetura e letreiros da coleção 09 acompanham os objetos principais. O céu procedural, a distribuição de vegetação fina, a luz indireta do Cycles, as luzes de cena e os volumes de fumaça são específicos dos arquivos do Blender.
+
+## Destruição por estrutura
+
+Dos 864 objetos iniciais, 752 têm uma transição de dano registrada e 71 deles permitem uma segunda transição. Na primeira mudança, 536 usam outra malha e 216 deixam de exibir geometria. Existem 210 mudanças iniciais com temporizador. As 112 estruturas sem transição foram preservadas. A comparação de vida segue `VigObject.FUN_32B90`. Ao chegar a zero exato é preciso mais um impacto para avançar. Durante a espera de uma variante, a proteção temporária bloqueia novos acertos. O dano de colisões de carro é uma adaptação que usa a massa, a velocidade normal e a inclinação da superfície. As explosões verificam alcance e cobertura antes de aplicar o dano, uma vez por alvo.
+
+O treino reproduz [eventos específicos das oito fases](EVENTOS_V82.md). As peças destacadas, os efeitos e os bônus pertencem à partida atual. As caixas comuns por destruição usam o inventário disponível no treino. A física completa de flutuação e várias rotinas de ambiente ainda estão pendentes. O projeto tem como alvo o Windows. As prévias foram renderizadas no Blender 4.3. O desempenho e a aparência durante uma partida requerem medição no Editor Unity.
 
 ## Seleção e missões
 
@@ -46,18 +52,22 @@ Na raiz do projeto, com Python 3.11 ou superior, NumPy e Blender 4.3 com Cycles 
 ```sh
 python -B Tools/Scenery/source_archives.py ../upload --require-scenes
 python -B Tools/Scenery/bake_source.py ../upload
-blender -b --python-exit-code 1 -P Tools/Scenery/restored_blender.py -- ../upload Temp/Mapas --width 1360 --samples 7 --save --aerial
+blender -b --python-exit-code 1 -P Tools/Scenery/restored_blender.py -- ../upload Temp/Mapas --width 1600 --samples 13 --save
 blender -b --disable-autoexec --python-exit-code 1 -P Tools/Scenery/bake_details.py -- ../upload Temp/Mapas
+python -B Tools/Scenery/bake_damage.py ../upload
+blender -b --disable-autoexec --python-exit-code 1 -P Tools/Scenery/bake_architecture.py -- Temp/Mapas
 for file in Temp/Mapas/*.blend; do
     name=$(basename "$file" .blend)
     magick "Temp/Mapas/$name.png" -resize 640x360 -quality 92 "Assets/Resources/Scenery/Views/$name.jpg"
 done
 python -B Tools/Scenery/bake_source.py ../upload --check
+python -B Tools/Scenery/bake_damage.py ../upload --check
+blender -b --disable-autoexec --python-exit-code 1 -P Tools/Scenery/bake_architecture.py -- Temp/Mapas --check
 python -B -m unittest discover -s tests
 ```
 
-Em máquinas com pouca memória, repita cada comando Blender informando um único identificador, por exemplo `meteor_crater`, após a pasta de saída e antes das opções. O primeiro exportador grava a geometria em **Scenery/Original** com o formato V8M1. O segundo confere o lote base e salva as peças e poses compartilhadas em **Scenery/Details** com o formato V8D1. Regenere os dois juntos após alterar a malha de origem. Os materiais por vértice dos detalhes são uma aproximação dos materiais do Blender. As câmeras e luzes do Blender permanecem no arquivo editável.
+Em máquinas com pouca memória, repita cada comando Blender informando um único identificador, por exemplo `meteor_crater`, após a pasta de saída e antes das opções. O primeiro exportador grava a geometria em **Scenery/Original** com o formato V8M1. O segundo confere o lote base e salva as peças e poses compartilhadas em **Scenery/Details** com o formato V8D1. O pacote V8B1 em **Scenery/Damage** contém a associação com os registros HEAD, a vida e as malhas alternativas. O V8A1 em **Scenery/Architecture** contém as peças de acabamento da coleção 09. Regenere os quatro conjuntos juntos após alterar a malha de origem. Os materiais por vértice dos detalhes são uma aproximação dos materiais do Blender. As câmeras e luzes do Blender permanecem no arquivo editável.
 
 O leitor prioriza V8M1. Quando o pacote de detalhe está ausente, a geometria original de base continua visível. Os cenários de treino ALP1 anteriores ficam disponíveis como contingência em instalações sem V8M1. A opção **Vigilante 8 → Treino → Usar terreno importado para inspeção** continua sendo uma substituição temporária do Editor para malhas avulsas.
 
-No Unity Test Runner execute **ArenaRouteTests** e **V82PickupLayoutTests** em EditMode e **WeaponPracticeTests** em PlayMode com dispositivo gráfico. Confira colisões, largadas, acesso às coletas sobre água, câmera e retorno à garagem nas oito arenas.
+No Unity Test Runner execute **ArenaRouteTests**, **ArenaDamageRulesTests** e **V82PickupLayoutTests** em EditMode. Rode **WeaponPracticeTests**, **ArenaDestructionEventTests** e **ArenaDestructionImpactTests** em PlayMode com dispositivo gráfico. Confira colisões, largadas, acesso às coletas sobre água, câmera e retorno à garagem nas oito arenas.

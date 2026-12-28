@@ -56,6 +56,15 @@ namespace Vigilante8.Gameplay
                 return;
 #endif
             impacted = true;
+            var scene = owner.GetComponentInParent<ArenaDestruction>();
+            if (scene != null && collision.collider.transform.IsChildOf(scene.transform))
+            {
+                var obstacle = collision.collider.GetComponentInParent<ArenaBreakable>();
+                if (explosionRadius > 0)
+                    scene.DamageArea(transform.position, explosionRadius, impactDamage, obstacle);
+                else if (obstacle != null)
+                    obstacle.ApplyDamage(Mathf.CeilToInt(impactDamage), transform.position);
+            }
             if (explosionRadius <= 0f)
             {
                 var victim = collision.collider.GetComponentInParent<VehicleDrive>();
